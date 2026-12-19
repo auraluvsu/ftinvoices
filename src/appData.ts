@@ -1,13 +1,22 @@
-import { createContext, useContext } from 'react';
-import type { Category, Client, FiledQuarter, Income, NewCategory, Receipt, ReceiptDraft, RecurringExpense } from './types';
-import type { ExportFormat } from './lib/export';
-import type { QuarterStagger } from './lib/quarters';
-import type { VatReturnBoxes } from './lib/vatReturn';
+import { createContext, useContext } from "react";
+import type {
+  Category,
+  Client,
+  FiledQuarter,
+  Income,
+  NewCategory,
+  Receipt,
+  ReceiptDraft,
+  RecurringExpense,
+} from "./types";
+import type { ExportFormat } from "./lib/export";
+import type { QuarterStagger } from "./lib/quarters";
+import type { VatReturnBoxes } from "./lib/vatReturn";
 
 export interface Toast {
   id: number;
   msg: string;
-  kind: 'info' | 'error';
+  kind: "info" | "error";
   undo?: () => void;
 }
 
@@ -20,7 +29,7 @@ export interface AppData {
   reloadBooks: () => Promise<void>;
   /** Opens the client settings popup (for the open client, or a new one). */
   /** 'delete' opens the delete-client confirmation. */
-  openClientSettings: (mode?: 'edit' | 'new' | 'delete') => void;
+  openClientSettings: (mode?: "edit" | "new" | "delete") => void;
   receipts: Receipt[];
   /** Category names for the open client, sorted with "Other" last. */
   categories: string[];
@@ -48,7 +57,11 @@ export interface AppData {
   /** The filed quarter that locks receipts on this date, if any. */
   lockedBy: (date: string) => FiledQuarter | undefined;
   /** Marks a quarter as filed, storing its Box 4 and Box 7. `label` is for the toast. */
-  fileQuarter: (period: { from: string; to: string }, boxes: VatReturnBoxes, label: string) => Promise<boolean>;
+  fileQuarter: (
+    period: { from: string; to: string },
+    boxes: VatReturnBoxes,
+    label: string,
+  ) => Promise<boolean>;
   unfileQuarter: (filed: FiledQuarter, label: string) => Promise<boolean>;
   /** Recurring expenses, soonest first. */
   recurring: RecurringExpense[];
@@ -69,13 +82,13 @@ export interface AppData {
   saveIncome: (item: Income) => Promise<boolean>;
   /** Deletes an income record, with Undo. */
   deleteIncome: (item: Income) => void;
-  notify: (msg: string, kind?: Toast['kind'], undo?: () => void) => void;
+  notify: (msg: string, kind?: Toast["kind"], undo?: () => void) => void;
 }
 
 export const AppDataContext = createContext<AppData | null>(null);
 
 export function useAppData(): AppData {
   const v = useContext(AppDataContext);
-  if (!v) throw new Error('useAppData must be used inside <AppDataProvider>');
+  if (!v) throw new Error("useAppData must be used inside <AppDataProvider>");
   return v;
 }

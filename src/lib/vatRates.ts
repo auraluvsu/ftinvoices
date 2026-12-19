@@ -1,7 +1,7 @@
-import { round2 } from './format';
+import { round2 } from "./format";
 
 /** How VAT applies to a purchase (stored in receipts.vat_rate). */
-export type VatRate = 'standard' | 'reduced' | 'zero' | 'exempt' | 'outside';
+export type VatRate = "standard" | "reduced" | "zero" | "exempt" | "outside";
 
 export interface VatRateInfo {
   id: VatRate;
@@ -14,20 +14,22 @@ export interface VatRateInfo {
 }
 
 export const VAT_RATES: readonly VatRateInfo[] = [
-  { id: 'standard', label: 'Standard 20%', short: '20%', rate: 0.2 },
-  { id: 'reduced', label: 'Reduced 5%', short: '5%', rate: 0.05 },
-  { id: 'zero', label: 'Zero-rated 0%', short: '0%', rate: null },
-  { id: 'exempt', label: 'Exempt', short: 'Exempt', rate: null },
-  { id: 'outside', label: 'No VAT (supplier not VAT registered)', short: 'No VAT', rate: null },
+  { id: "standard", label: "Standard 20%", short: "20%", rate: 0.2 },
+  { id: "reduced", label: "Reduced 5%", short: "5%", rate: 0.05 },
+  { id: "zero", label: "Zero-rated 0%", short: "0%", rate: null },
+  { id: "exempt", label: "Exempt", short: "Exempt", rate: null },
+  { id: "outside", label: "No VAT (supplier not VAT registered)", short: "No VAT", rate: null },
 ];
 
-export const DEFAULT_VAT_RATE: VatRate = 'standard';
+export const DEFAULT_VAT_RATE: VatRate = "standard";
 
 const byId = new Map(VAT_RATES.map((r) => [r.id, r]));
 
-export const isVatRate = (v: unknown): v is VatRate => typeof v === 'string' && byId.has(v as VatRate);
+export const isVatRate = (v: unknown): v is VatRate =>
+  typeof v === "string" && byId.has(v as VatRate);
 
-export const vatRateInfo = (id: VatRate): VatRateInfo => byId.get(id) ?? byId.get(DEFAULT_VAT_RATE)!;
+export const vatRateInfo = (id: VatRate): VatRateInfo =>
+  byId.get(id) ?? byId.get(DEFAULT_VAT_RATE)!;
 
 /** True for rates where the VAT amount is always 0. */
 export const hasNoVat = (id: VatRate) => vatRateInfo(id).rate === null;

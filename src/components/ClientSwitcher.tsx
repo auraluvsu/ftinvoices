@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { useAppData } from '../appData';
-import { BackupModal } from './BackupModal';
-import { RecurringModal } from './RecurringModal';
+import { useEffect, useRef, useState } from "react";
+import { useAppData } from "../appData";
+import { BackupModal } from "./BackupModal";
+import { RecurringModal } from "./RecurringModal";
 
 /** Top-bar dropdown: which client's books are open, plus new client / settings. */
 export function ClientSwitcher() {
@@ -14,13 +14,16 @@ export function ClientSwitcher() {
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
+      if (
+        e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)
+      )
+        setOpen(false);
     };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', close);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
     return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', close);
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
     };
   }, [open]);
 
@@ -43,7 +46,15 @@ export function ClientSwitcher() {
         onClick={() => setOpen((o) => !o)}
       >
         <span className="client-name">{client.name}</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          aria-hidden
+        >
           <path d="m6 9 6 6 6-6" />
         </svg>
       </button>
@@ -51,16 +62,22 @@ export function ClientSwitcher() {
         <div className="menu-list menu-left" role="menu">
           <div className="menu-label">Clients</div>
           {clients.map((c) => (
-            <button key={c.id} type="button" role="menuitemradio" aria-checked={c.id === client.id} onClick={pick(() => switchClient(c.id))}>
+            <button
+              key={c.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={c.id === client.id}
+              onClick={pick(() => switchClient(c.id))}
+            >
               <span>{c.name}</span>
               {c.id === client.id && <small aria-hidden>✓</small>}
             </button>
           ))}
           <div className="menu-sep" />
-          <button type="button" role="menuitem" onClick={pick(() => openClientSettings('new'))}>
+          <button type="button" role="menuitem" onClick={pick(() => openClientSettings("new"))}>
             <span>＋ New client</span>
           </button>
-          <button type="button" role="menuitem" onClick={pick(() => openClientSettings('edit'))}>
+          <button type="button" role="menuitem" onClick={pick(() => openClientSettings("edit"))}>
             <span>Client settings</span>
           </button>
           <button type="button" role="menuitem" onClick={pick(() => setBackupOpen(true))}>
@@ -73,7 +90,12 @@ export function ClientSwitcher() {
             <span>Recurring expenses…</span>
           </button>
           <div className="menu-sep" />
-          <button type="button" role="menuitem" className="danger" onClick={pick(() => openClientSettings('delete'))}>
+          <button
+            type="button"
+            role="menuitem"
+            className="danger"
+            onClick={pick(() => openClientSettings("delete"))}
+          >
             <span>Delete client…</span>
           </button>
         </div>

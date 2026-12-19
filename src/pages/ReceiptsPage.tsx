@@ -1,36 +1,46 @@
-import { useMemo, useState } from 'react';
-import type { NewCategory, Receipt, ReceiptDraft } from '../types';
-import { useAppData } from '../appData';
-import { groupByMonth, groupByYear, searchReceipts, sumTotals } from '../lib/receipts';
-import { formatMoney } from '../lib/format';
-import { ReceiptForm } from '../components/ReceiptForm';
-import { MonthSection } from '../components/MonthSection';
-import { YearHeader } from '../components/YearHeader';
-import { QuarterlyReview } from '../components/QuarterlyReview';
-import { ImageModal } from '../components/ImageModal';
-import { EditReceiptModal } from '../components/EditReceiptModal';
-import { Stat } from '../components/Stat';
-import { BulkBar } from '../components/BulkBar';
+import { useMemo, useState } from "react";
+import type { NewCategory, Receipt, ReceiptDraft } from "../types";
+import { useAppData } from "../appData";
+import { groupByMonth, groupByYear, searchReceipts, sumTotals } from "../lib/receipts";
+import { formatMoney } from "../lib/format";
+import { ReceiptForm } from "../components/ReceiptForm";
+import { MonthSection } from "../components/MonthSection";
+import { YearHeader } from "../components/YearHeader";
+import { QuarterlyReview } from "../components/QuarterlyReview";
+import { ImageModal } from "../components/ImageModal";
+import { EditReceiptModal } from "../components/EditReceiptModal";
+import { Stat } from "../components/Stat";
+import { BulkBar } from "../components/BulkBar";
 
-const VIEW_KEY = 'ftinvoices.view';
-type View = 'monthly' | 'quarterly';
+const VIEW_KEY = "ftinvoices.view";
+type View = "monthly" | "quarterly";
 
 function readView(): View {
   try {
-    return localStorage.getItem(VIEW_KEY) === 'quarterly' ? 'quarterly' : 'monthly';
+    return localStorage.getItem(VIEW_KEY) === "quarterly" ? "quarterly" : "monthly";
   } catch {
-    return 'monthly';
+    return "monthly";
   }
 }
 
 export function ReceiptsPage() {
-  const { receipts, categories, stagger, openClientSettings, openCategoryManager, saveReceipt, deleteReceipt, exportList, notify } = useAppData();
+  const {
+    receipts,
+    categories,
+    stagger,
+    openClientSettings,
+    openCategoryManager,
+    saveReceipt,
+    deleteReceipt,
+    exportList,
+    notify,
+  } = useAppData();
   const [view, setViewState] = useState<View>(readView);
   const [editing, setEditing] = useState<Receipt | null>(null);
   const [viewing, setViewing] = useState<Receipt | null>(null);
 
-  const [query, setQuery] = useState('');
-  const searching = query.trim() !== '';
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
   const shown = useMemo(() => searchReceipts(receipts, query), [receipts, query]);
 
   // Select mode: pick receipts to move, export or delete together. Only shown ones count.
@@ -42,7 +52,10 @@ export function ReceiptsPage() {
       if (!next.delete(r.id)) next.add(r.id);
       return next;
     });
-  const selectedReceipts = useMemo(() => shown.filter((r) => selected.has(r.id)), [shown, selected]);
+  const selectedReceipts = useMemo(
+    () => shown.filter((r) => selected.has(r.id)),
+    [shown, selected],
+  );
   const shownTotals = useMemo(() => sumTotals(shown), [shown]);
 
   const years = useMemo(() => groupByYear(groupByMonth(shown)), [shown]);
@@ -72,7 +85,12 @@ export function ReceiptsPage() {
   return (
     <main className="layout">
       <aside className="sidebar">
-        <ReceiptForm categories={categories} editing={null} onSave={handleSave} onError={(m) => notify(m, 'error')} />
+        <ReceiptForm
+          categories={categories}
+          editing={null}
+          onSave={handleSave}
+          onError={(m) => notify(m, "error")}
+        />
         <button type="button" className="link-btn sidebar-link" onClick={openCategoryManager}>
           Manage categories
         </button>
@@ -87,7 +105,15 @@ export function ReceiptsPage() {
 
         {receipts.length > 0 && (
           <div className="search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden
+            >
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
@@ -95,12 +121,17 @@ export function ReceiptsPage() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === 'Escape' && setQuery('')}
+              onKeyDown={(e) => e.key === "Escape" && setQuery("")}
               placeholder="Search all receipts — name, category or amount"
               aria-label="Search all receipts"
             />
             {searching && (
-              <button type="button" className="btn btn-ghost btn-icon" onClick={() => setQuery('')} aria-label="Clear search">
+              <button
+                type="button"
+                className="btn btn-ghost btn-icon"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+              >
                 ✕
               </button>
             )}
@@ -108,10 +139,12 @@ export function ReceiptsPage() {
         )}
         {searching && (
           <p className="filter-summary" role="status">
-            <strong>{shownTotals.count}</strong> result{shownTotals.count === 1 ? '' : 's'}
+            <strong>{shownTotals.count}</strong> result{shownTotals.count === 1 ? "" : "s"}
             {shownTotals.count > 0 && (
               <>
-                {' '}· <strong>{formatMoney(shownTotals.total)}</strong> total · <strong>{formatMoney(shownTotals.vat)}</strong> VAT
+                {" "}
+                · <strong>{formatMoney(shownTotals.total)}</strong> total ·{" "}
+                <strong>{formatMoney(shownTotals.vat)}</strong> VAT
               </>
             )}
           </p>
@@ -120,37 +153,45 @@ export function ReceiptsPage() {
         {searching && shown.length === 0 ? (
           <div className="card empty">
             <h3>No matches</h3>
-            <p className="muted">Nothing matches “{query.trim()}”. Try a supplier, a category or an amount like 49.99.</p>
+            <p className="muted">
+              Nothing matches “{query.trim()}”. Try a supplier, a category or an amount like 49.99.
+            </p>
           </div>
         ) : years.length === 0 ? (
           <div className="card empty">
             <h3>No receipts yet</h3>
-            <p className="muted">Add your first receipt using the form. It’ll appear here grouped by month.</p>
+            <p className="muted">
+              Add your first receipt using the form. It’ll appear here grouped by month.
+            </p>
           </div>
         ) : (
           <>
             <div className="view-row">
-            <div className="tabs" role="tablist" aria-label="View">
-              {(['monthly', 'quarterly'] as const).map((v) => (
+              <div className="tabs" role="tablist" aria-label="View">
+                {(["monthly", "quarterly"] as const).map((v) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="tab"
+                    aria-selected={view === v}
+                    className={`tab${view === v ? " active" : ""}`}
+                    onClick={() => setView(v)}
+                  >
+                    {v === "monthly" ? "Monthly" : "Quarterly review"}
+                  </button>
+                ))}
+              </div>
+              {view === "monthly" && !selecting && (
                 <button
-                  key={v}
                   type="button"
-                  role="tab"
-                  aria-selected={view === v}
-                  className={`tab${view === v ? ' active' : ''}`}
-                  onClick={() => setView(v)}
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => setSelecting(true)}
                 >
-                  {v === 'monthly' ? 'Monthly' : 'Quarterly review'}
-                </button>
-              ))}
-            </div>
-              {view === 'monthly' && !selecting && (
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setSelecting(true)}>
                   Select
                 </button>
               )}
             </div>
-            {view === 'quarterly' ? (
+            {view === "quarterly" ? (
               <QuarterlyReview
                 receipts={shown}
                 stagger={stagger}
@@ -190,13 +231,13 @@ export function ReceiptsPage() {
           categories={categories}
           onSave={handleSave}
           onClose={() => setEditing(null)}
-          onError={(m) => notify(m, 'error')}
+          onError={(m) => notify(m, "error")}
         />
       )}
 
       {viewing?.image && <ImageModal receipt={viewing} onClose={() => setViewing(null)} />}
 
-      {selecting && view === 'monthly' && (
+      {selecting && view === "monthly" && (
         <BulkBar
           selected={selectedReceipts}
           shown={shown}

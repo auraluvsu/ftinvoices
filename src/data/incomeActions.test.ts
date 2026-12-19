@@ -1,14 +1,33 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Income } from '../types';
-import { testState } from './testState';
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Income } from "../types";
+import { testState } from "./testState";
 
 const db = vi.hoisted(() => ({ upsertIncome: vi.fn(), deleteIncome: vi.fn() }));
-vi.mock('../lib/db', () => db);
+vi.mock("../lib/db", () => db);
 
-const { incomeActions } = await import('./incomeActions');
+const { incomeActions } = await import("./incomeActions");
 
-const sale: Income = { id: 'i1', clientId: 'k', customer: 'Big Co', net: 1000, vat: 200, vatRate: 'standard', date: '2026-10-05', createdAt: 1 };
-const filedQ3 = { id: 'f', clientId: 'k', start: '2026-07-01', end: '2026-09-30', filedAt: '2026-10-20T09:00:00Z', box4: 0, box7: 0, box1: 0, box6: 0 };
+const sale: Income = {
+  id: "i1",
+  clientId: "k",
+  customer: "Big Co",
+  net: 1000,
+  vat: 200,
+  vatRate: "standard",
+  date: "2026-10-05",
+  createdAt: 1,
+};
+const filedQ3 = {
+  id: "f",
+  clientId: "k",
+  start: "2026-07-01",
+  end: "2026-09-30",
+  filedAt: "2026-10-20T09:00:00Z",
+  box4: 0,
+  box7: 0,
+  box1: 0,
+  box6: 0,
+};
 
 function setup() {
   const inc = testState<Income[]>([sale]);
@@ -23,25 +42,31 @@ function setup() {
 }
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-describe('incomeActions', () => {
+describe("incomeActions", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('adds new income at the top and updates existing income in place', async () => {
+  it("adds new income at the top and updates existing income in place", async () => {
     const { inc, actions } = setup();
     db.upsertIncome.mockImplementation(async (i) => i);
-    await actions.saveIncome({ ...sale, id: 'i2', customer: 'Small Co' });
+    await actions.saveIncome({ ...sale, id: "i2", customer: "Small Co" });
     await actions.saveIncome({ ...sale, net: 900 });
-    expect(inc.get().map((i) => [i.id, i.net])).toEqual([['i2', 1000], ['i1', 900]]);
+    expect(inc.get().map((i) => [i.id, i.net])).toEqual([
+      ["i2", 1000],
+      ["i1", 900],
+    ]);
   });
 
-  it('refuses to move income into a filed quarter', async () => {
+  it("refuses to move income into a filed quarter", async () => {
     const { deps, actions } = setup();
-    await expect(actions.saveIncome({ ...sale, date: '2026-08-01' })).resolves.toBe(false);
+    await expect(actions.saveIncome({ ...sale, date: "2026-08-01" })).resolves.toBe(false);
     expect(db.upsertIncome).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringMatching(/filed on 20 Oct 2026/), 'error');
+    expect(deps.notify).toHaveBeenCalledWith(
+      expect.stringMatching(/filed on 20 Oct 2026/),
+      "error",
+    );
   });
 
-  it('deletes with Undo', async () => {
+  it("deletes with Undo", async () => {
     const { inc, deps, actions } = setup();
     db.deleteIncome.mockResolvedValue(undefined);
     db.upsertIncome.mockImplementation(async (i) => i);

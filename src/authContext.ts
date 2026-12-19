@@ -1,5 +1,5 @@
-import { createContext, useContext } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import { createContext, useContext } from "react";
+import type { Session } from "@supabase/supabase-js";
 
 export interface Auth {
   session: Session;
@@ -10,6 +10,6 @@ export const AuthContext = createContext<Auth | null>(null);
 
 export function useAuth(): Auth {
   const v = useContext(AuthContext);
-  if (!v) throw new Error('useAuth must be used inside <AuthGate>');
+  if (!v) throw new Error("useAuth must be used inside <AuthGate>");
   return v;
 }

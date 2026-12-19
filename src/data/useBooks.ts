@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { Category, Client, FiledQuarter, Income, RecurringExpense } from '../types';
-import * as db from '../lib/db';
+import { useCallback, useEffect, useState } from "react";
+import type { Category, Client, FiledQuarter, Income, RecurringExpense } from "../types";
+import * as db from "../lib/db";
 
-export type Phase = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'no-client' } | { kind: 'ready' };
+export type Phase =
+  | { kind: "loading" }
+  | { kind: "error"; message: string }
+  | { kind: "no-client" }
+  | { kind: "ready" };
 
 const REFRESH_MIN_GAP_MS = 60_000;
 
 const errMsg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 // Which client was last open on this device (a convenience only).
-const CLIENT_KEY = 'ftinvoices.clientId';
+const CLIENT_KEY = "ftinvoices.clientId";
 const readClientId = () => {
   try {
     return localStorage.getItem(CLIENT_KEY);
@@ -30,7 +34,7 @@ const saveClientId = (id: string) => {
  * `onSigned` receives the photo links signed during each load.
  */
 export function useBooks(onSigned: (urls: Map<string, string>) => void) {
-  const [phase, setPhase] = useState<Phase>({ kind: 'loading' });
+  const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [clients, setClients] = useState<Client[]>([]);
   const [clientId, setClientId] = useState<string | null>(null);
   const [categoryList, setCategoryList] = useState<Category[]>([]);
@@ -46,7 +50,7 @@ export function useBooks(onSigned: (urls: Map<string, string>) => void) {
     async (preferredId?: string, { silent = false } = {}) => {
       try {
         const all = await db.listClients();
-        if (!all.length) return setPhase({ kind: 'no-client' });
+        if (!all.length) return setPhase({ kind: "no-client" });
         const want = preferredId ?? readClientId();
         const c = all.find((x) => x.id === want) ?? all[0];
         const [cats, recs, fq, rec, inc] = await Promise.all([
@@ -66,10 +70,10 @@ export function useBooks(onSigned: (urls: Map<string, string>) => void) {
         setRecurring(rec);
         setIncome(inc);
         onSigned(signed);
-        setPhase({ kind: 'ready' });
+        setPhase({ kind: "ready" });
       } catch (e) {
         if (silent) console.error(e);
-        else setPhase({ kind: 'error', message: errMsg(e) });
+        else setPhase({ kind: "error", message: errMsg(e) });
       }
     },
     [onSigned],
@@ -77,7 +81,7 @@ export function useBooks(onSigned: (urls: Map<string, string>) => void) {
 
   const reload = useCallback(
     (preferredId?: string, opts: { silent?: boolean } = {}) => {
-      if (!opts.silent) setPhase({ kind: 'loading' });
+      if (!opts.silent) setPhase({ kind: "loading" });
       return fetchBooks(preferredId, opts);
     },
     [fetchBooks],
@@ -91,17 +95,33 @@ export function useBooks(onSigned: (urls: Map<string, string>) => void) {
 
   // Coming back to the tab: pick up changes made on other devices (at most once a minute).
   useEffect(() => {
-    if (phase.kind !== 'ready') return;
+    if (phase.kind !== "ready") return;
     let last = Date.now();
     const onVisible = () => {
-      if (document.visibilityState !== 'visible' || Date.now() - last < REFRESH_MIN_GAP_MS) return;
+      if (document.visibilityState !== "visible" || Date.now() - last < REFRESH_MIN_GAP_MS) return;
       last = Date.now();
       // Stay on this tab's client even if another tab switched (the choice is shared via localStorage).
       void reload(clientId ?? undefined, { silent: true });
     };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, [phase.kind, reload, clientId]);
 
-  return { phase, clients, setClients, client, categoryList, setCategoryList, stored, setStored, filed, setFiled, recurring, setRecurring, income, setIncome, reload };
+  return {
+    phase,
+    clients,
+    setClients,
+    client,
+    categoryList,
+    setCategoryList,
+    stored,
+    setStored,
+    filed,
+    setFiled,
+    recurring,
+    setRecurring,
+    income,
+    setIncome,
+    reload,
+  };
 }

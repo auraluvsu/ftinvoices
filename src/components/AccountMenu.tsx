@@ -1,25 +1,28 @@
-import { useEffect, useRef, useState } from 'react';
-import { useAuth } from '../authContext';
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../authContext";
 
 export function AccountMenu() {
   const { session, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const user = session.user;
-  const email = user.email ?? 'Signed in';
+  const email = user.email ?? "Signed in";
   const avatar = user.user_metadata?.avatar_url as string | undefined;
   const name = (user.user_metadata?.full_name as string | undefined) ?? email;
 
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
-      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !ref.current?.contains(e.target as Node)) setOpen(false);
+      if (
+        e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)
+      )
+        setOpen(false);
     };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', close);
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
     return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', close);
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
     };
   }, [open]);
 
@@ -34,7 +37,11 @@ export function AccountMenu() {
         title={email}
         onClick={() => setOpen((o) => !o)}
       >
-        {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : name.charAt(0).toUpperCase()}
+        {avatar ? (
+          <img src={avatar} alt="" referrerPolicy="no-referrer" />
+        ) : (
+          name.charAt(0).toUpperCase()
+        )}
       </button>
       {open && (
         <div className="menu-list" role="menu">

@@ -1,9 +1,9 @@
-import { useState } from 'react';
-import type { Receipt } from '../types';
-import { useAppData } from '../appData';
-import { formatMoney } from '../lib/format';
-import { sumTotals } from '../lib/receipts';
-import { ExportMenu } from './ExportMenu';
+import { useState } from "react";
+import type { Receipt } from "../types";
+import { useAppData } from "../appData";
+import { formatMoney } from "../lib/format";
+import { sumTotals } from "../lib/receipts";
+import { ExportMenu } from "./ExportMenu";
 
 interface Props {
   selected: Receipt[];
@@ -17,7 +17,7 @@ interface Props {
 /** Actions for the receipts picked in select mode: move to a category, export or delete. */
 export function BulkBar({ selected, shown, onSelectAll, onClear, onDone }: Props) {
   const { categories, moveReceipts, deleteReceipts, exportList } = useAppData();
-  const [category, setCategory] = useState('');
+  const [category, setCategory] = useState("");
   const [busy, setBusy] = useState(false);
   const t = sumTotals(selected);
   const none = selected.length === 0;
@@ -25,7 +25,7 @@ export function BulkBar({ selected, shown, onSelectAll, onClear, onDone }: Props
   const move = async () => {
     if (!category || none) return;
     setBusy(true);
-    if (await moveReceipts(selected, category)) setCategory('');
+    if (await moveReceipts(selected, category)) setCategory("");
     setBusy(false);
   };
 
@@ -48,7 +48,12 @@ export function BulkBar({ selected, shown, onSelectAll, onClear, onDone }: Props
         </span>
       </div>
       <div className="bulk-actions">
-        <select value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Move to category" disabled={none || busy}>
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          aria-label="Move to category"
+          disabled={none || busy}
+        >
           <option value="">Move to…</option>
           {categories.map((c) => (
             <option key={c} value={c}>
@@ -56,10 +61,20 @@ export function BulkBar({ selected, shown, onSelectAll, onClear, onDone }: Props
             </option>
           ))}
         </select>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={move} disabled={!category || none || busy}>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={move}
+          disabled={!category || none || busy}
+        >
           Move
         </button>
-        <ExportMenu small label="Export" disabled={none} onExport={(fmt) => exportList(selected, fmt, 'selected')} />
+        <ExportMenu
+          small
+          label="Export"
+          disabled={none}
+          onExport={(fmt) => exportList(selected, fmt, "selected")}
+        />
         <button
           type="button"
           className="btn btn-secondary btn-sm danger"

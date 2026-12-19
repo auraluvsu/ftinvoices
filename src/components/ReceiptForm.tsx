@@ -1,22 +1,29 @@
-import { useId, useMemo, useRef, useState } from 'react';
-import type { NewCategory, Receipt, ReceiptDraft } from '../types';
-import { useAppData } from '../appData';
-import { formatDate, formatMoney, newId, round2, todayIso } from '../lib/format';
-import { catVar, SUGGESTED_COLORS } from '../lib/color';
-import { supplierMemory } from '../lib/receipts';
-import { findDuplicate } from '../lib/duplicates';
-import { urlToDataUrl } from '../lib/image';
-import { scanReceipt } from '../lib/db';
-import { mergeScan } from '../lib/scan';
-import { ImageInput } from './ImageInput';
-import { LockIcon } from './LockIcon';
-import { FREQUENCIES, type Frequency } from '../lib/recurring';
-import { CategoryColorPicker } from './CategoryColorPicker';
-import { ScanUnavailableError } from '../lib/db';
-import { markScanUnavailable, scanAvailable } from '../lib/scanAvailability';
-import { DEFAULT_VAT_RATE, hasNoVat, VAT_RATES, vatFromGross, vatRateInfo, type VatRate } from '../lib/vatRates';
+import { useId, useMemo, useRef, useState } from "react";
+import type { NewCategory, Receipt, ReceiptDraft } from "../types";
+import { useAppData } from "../appData";
+import { formatDate, formatMoney, newId, round2, todayIso } from "../lib/format";
+import { catVar, SUGGESTED_COLORS } from "../lib/color";
+import { supplierMemory } from "../lib/receipts";
+import { findDuplicate } from "../lib/duplicates";
+import { urlToDataUrl } from "../lib/image";
+import { scanReceipt } from "../lib/db";
+import { mergeScan } from "../lib/scan";
+import { ImageInput } from "./ImageInput";
+import { LockIcon } from "./LockIcon";
+import { FREQUENCIES, type Frequency } from "../lib/recurring";
+import { CategoryColorPicker } from "./CategoryColorPicker";
+import { ScanUnavailableError } from "../lib/db";
+import { markScanUnavailable, scanAvailable } from "../lib/scanAvailability";
+import {
+  DEFAULT_VAT_RATE,
+  hasNoVat,
+  VAT_RATES,
+  vatFromGross,
+  vatRateInfo,
+  type VatRate,
+} from "../lib/vatRates";
 
-const NEW_CATEGORY = '__new__';
+const NEW_CATEGORY = "__new__";
 
 interface Props {
   categories: string[];
@@ -32,7 +39,7 @@ interface Draft {
   vat: string;
   vatRate: VatRate;
   /** New receipts only: '' for a one-off. */
-  repeat: Frequency | '';
+  repeat: Frequency | "";
   category: string;
   newCategory: string;
   newColor: string;
@@ -40,15 +47,15 @@ interface Draft {
   image?: string;
 }
 
-const blank = (category = ''): Draft => ({
-  name: '',
-  total: '',
-  vat: '',
+const blank = (category = ""): Draft => ({
+  name: "",
+  total: "",
+  vat: "",
   vatRate: DEFAULT_VAT_RATE,
-  repeat: '',
+  repeat: "",
   category,
-  newCategory: '',
-  newColor: '',
+  newCategory: "",
+  newColor: "",
   date: todayIso(),
   image: undefined,
 });
@@ -58,17 +65,19 @@ const fromReceipt = (r: Receipt): Draft => ({
   total: r.total.toFixed(2),
   vat: r.vat.toFixed(2),
   vatRate: r.vatRate,
-  repeat: '',
+  repeat: "",
   category: r.category,
-  newCategory: '',
-  newColor: '',
+  newCategory: "",
+  newColor: "",
   date: r.date,
   image: r.image,
 });
 
 export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError }: Props) {
   // The parent remounts this form (via `key`) when switching between add/edit.
-  const [draft, setDraft] = useState<Draft>(() => (editing ? fromReceipt(editing) : blank(categories[0])));
+  const [draft, setDraft] = useState<Draft>(() =>
+    editing ? fromReceipt(editing) : blank(categories[0]),
+  );
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({});
   const [saving, setSaving] = useState(false);
   // Possible duplicate found on submit; "Save anyway" skips the check once. A ref, because the
@@ -108,7 +117,11 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
       if (remembered) setRemembered(remembered);
       const keys = Object.keys(patch) as (keyof Draft)[];
       if (!keys.length) {
-        onError(r.total == null && !r.name ? 'Couldn’t read anything from this image' : 'Nothing new to fill in — the fields are already set');
+        onError(
+          r.total == null && !r.name
+            ? "Couldn’t read anything from this image"
+            : "Nothing new to fill in — the fields are already set",
+        );
         return;
       }
       setDraft((d) => ({ ...d, ...patch }));
@@ -129,10 +142,10 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
   };
 
   const onNameChange = (name: string) => {
-    set('name', name);
+    set("name", name);
     const hit = suppliers.get(name.trim().toLowerCase());
     if (hit && !categoryTouched && categories.includes(hit.category)) {
-      set('category', hit.category);
+      set("category", hit.category);
       setRemembered(hit.category);
     } else if (!hit) {
       setRemembered(null);
@@ -142,11 +155,15 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
   };
   // Default a new category to the first suggested colour not already in use.
   const usedColors = new Set(categories.map(categoryColor));
-  const newColor = draft.newColor || (SUGGESTED_COLORS.find((c) => !usedColors.has(c)) ?? SUGGESTED_COLORS[0]);
+  const newColor =
+    draft.newColor || (SUGGESTED_COLORS.find((c) => !usedColors.has(c)) ?? SUGGESTED_COLORS[0]);
   // If the chosen category was renamed, merged or deleted meanwhile, fall back to one that exists.
   const currentCategory =
-    draft.category === NEW_CATEGORY || categories.includes(draft.category) ? draft.category : (categories[0] ?? '');
-  const selectedColor = currentCategory === NEW_CATEGORY ? newColor : categoryColor(currentCategory);
+    draft.category === NEW_CATEGORY || categories.includes(draft.category)
+      ? draft.category
+      : (categories[0] ?? "");
+  const selectedColor =
+    currentCategory === NEW_CATEGORY ? newColor : categoryColor(currentCategory);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setDraft((d) => ({ ...d, [k]: v }));
@@ -157,20 +174,22 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
   const calcVat = () => {
     const t = Number(draft.total);
     if (!draft.total || isNaN(t)) {
-      setErrors((e) => ({ ...e, total: 'Enter a total first' }));
+      setErrors((e) => ({ ...e, total: "Enter a total first" }));
       return;
     }
     // VAT portion of a VAT-inclusive total, e.g. at 20% = total × 20/120
-    set('vat', vatFromGross(t, draft.vatRate).toFixed(2));
+    set("vat", vatFromGross(t, draft.vatRate).toFixed(2));
   };
 
   /** Switching rate keeps VAT consistent: 0 for no-VAT rates, recalculated if it was calculated before. */
   const changeRate = (rate: VatRate) => {
     const t = Number(draft.total);
-    const wasCalculated = draft.total !== '' && !isNaN(t) && Number(draft.vat) === vatFromGross(t, draft.vatRate);
-    set('vatRate', rate);
-    if (hasNoVat(rate)) set('vat', '0.00');
-    else if (wasCalculated || hasNoVat(draft.vatRate)) set('vat', draft.total !== '' && !isNaN(t) ? vatFromGross(t, rate).toFixed(2) : '');
+    const wasCalculated =
+      draft.total !== "" && !isNaN(t) && Number(draft.vat) === vatFromGross(t, draft.vatRate);
+    set("vatRate", rate);
+    if (hasNoVat(rate)) set("vat", "0.00");
+    else if (wasCalculated || hasNoVat(draft.vatRate))
+      set("vat", draft.total !== "" && !isNaN(t) ? vatFromGross(t, rate).toFixed(2) : "");
   };
   const noVat = hasNoVat(draft.vatRate);
 
@@ -179,24 +198,26 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
     if (saving) return;
     const errs: typeof errors = {};
     const total = Number(draft.total);
-    const vat = noVat || draft.vat.trim() === '' ? 0 : Number(draft.vat);
+    const vat = noVat || draft.vat.trim() === "" ? 0 : Number(draft.vat);
     const isNew = currentCategory === NEW_CATEGORY;
     const category = (isNew ? draft.newCategory : currentCategory).trim();
 
-    if (!draft.name.trim()) errs.name = 'Required';
-    if (draft.total.trim() === '' || isNaN(total) || total < 0) errs.total = 'Enter a valid amount';
-    if (isNaN(vat) || vat < 0) errs.vat = 'Enter a valid amount';
-    else if (!errs.total && vat > total) errs.vat = 'VAT can’t exceed the total';
-    if (!category) errs[isNew ? 'newCategory' : 'category'] = 'Required';
-    if (!draft.date) errs.date = 'Required';
-    else if (lockedBy(draft.date)) errs.date = 'That’s in a filed VAT quarter';
+    if (!draft.name.trim()) errs.name = "Required";
+    if (draft.total.trim() === "" || isNaN(total) || total < 0) errs.total = "Enter a valid amount";
+    if (isNaN(vat) || vat < 0) errs.vat = "Enter a valid amount";
+    else if (!errs.total && vat > total) errs.vat = "VAT can’t exceed the total";
+    if (!category) errs[isNew ? "newCategory" : "category"] = "Required";
+    if (!draft.date) errs.date = "Required";
+    else if (lockedBy(draft.date)) errs.date = "That’s in a filed VAT quarter";
 
     if (Object.keys(errs).length) {
       setErrors(errs);
       return;
     }
 
-    const existing = isNew ? categories.find((c) => c.toLowerCase() === category.toLowerCase()) : undefined;
+    const existing = isNew
+      ? categories.find((c) => c.toLowerCase() === category.toLowerCase())
+      : undefined;
     const finalCategory = existing ?? category;
 
     const receipt: ReceiptDraft = {
@@ -220,7 +241,10 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
     setDuplicateOf(null);
 
     setSaving(true);
-    const ok = await onSave(receipt, isNew && !existing ? { name: finalCategory, color: newColor } : undefined);
+    const ok = await onSave(
+      receipt,
+      isNew && !existing ? { name: finalCategory, color: newColor } : undefined,
+    );
     setSaving(false);
     if (ok && !editing) {
       // Keep the category and date — handy when entering a batch of receipts.
@@ -234,9 +258,14 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
   return (
     <form className="card form" onSubmit={submit} noValidate>
       <div className="card-head">
-        <h2>{editing ? 'Edit receipt' : 'Add receipt'}</h2>
+        <h2>{editing ? "Edit receipt" : "Add receipt"}</h2>
         {editing && (
-          <button type="button" className="btn btn-ghost btn-icon" onClick={onCancelEdit} aria-label="Close">
+          <button
+            type="button"
+            className="btn btn-ghost btn-icon"
+            onClick={onCancelEdit}
+            aria-label="Close"
+          >
             ✕
           </button>
         )}
@@ -246,14 +275,14 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
         <p className="locked-note">
           <LockIcon />
           <span>
-            This receipt is in a VAT quarter filed on {formatDate(lock.filedAt.slice(0, 10))}, so it can’t be changed. To edit it,
-            unfile the quarter in the quarterly review.
+            This receipt is in a VAT quarter filed on {formatDate(lock.filedAt.slice(0, 10))}, so it
+            can’t be changed. To edit it, unfile the quarter in the quarterly review.
           </span>
         </p>
       )}
 
       <fieldset className="form-fields" disabled={Boolean(lock)}>
-        <Field label="Name" error={errors.name} highlight={scanned.has('name')}>
+        <Field label="Name" error={errors.name} highlight={scanned.has("name")}>
           <input
             type="text"
             value={draft.name}
@@ -275,7 +304,7 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
         </Field>
 
         <div className="row-2">
-          <Field label="Total (inc. VAT)" error={errors.total} highlight={scanned.has('total')}>
+          <Field label="Total (inc. VAT)" error={errors.total} highlight={scanned.has("total")}>
             <div className="money-input">
               <span>£</span>
               <input
@@ -284,7 +313,7 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
                 step="0.01"
                 min="0"
                 value={draft.total}
-                onChange={(e) => set('total', e.target.value)}
+                onChange={(e) => set("total", e.target.value)}
                 placeholder="0.00"
               />
             </div>
@@ -292,7 +321,7 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
           <Field
             label="VAT"
             error={errors.vat}
-            highlight={scanned.has('vat')}
+            highlight={scanned.has("vat")}
             action={
               !noVat && (
                 <button
@@ -313,17 +342,17 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
                 inputMode="decimal"
                 step="0.01"
                 min="0"
-                value={noVat ? '0.00' : draft.vat}
-                onChange={(e) => set('vat', e.target.value)}
+                value={noVat ? "0.00" : draft.vat}
+                onChange={(e) => set("vat", e.target.value)}
                 placeholder="0.00"
                 disabled={noVat}
-                title={noVat ? 'No VAT at this rate' : undefined}
+                title={noVat ? "No VAT at this rate" : undefined}
               />
             </div>
           </Field>
         </div>
 
-        <div className={editing ? undefined : 'row-2'}>
+        <div className={editing ? undefined : "row-2"}>
           <Field label="VAT rate">
             <select
               value={draft.vatRate}
@@ -341,7 +370,10 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
           </Field>
           {!editing && (
             <Field label="Repeats">
-              <select value={draft.repeat} onChange={(e) => set('repeat', e.target.value as Frequency | '')}>
+              <select
+                value={draft.repeat}
+                onChange={(e) => set("repeat", e.target.value as Frequency | "")}
+              >
                 <option value="">Doesn’t repeat</option>
                 {FREQUENCIES.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -354,19 +386,24 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
         </div>
         {draft.repeat && (
           <span className="field-hint">
-            You’ll be asked to add it again {draft.repeat === 'monthly' ? 'each month' : draft.repeat === 'quarterly' ? 'every 3 months' : 'each year'}, so
-            you can check the amount first.
+            You’ll be asked to add it again{" "}
+            {draft.repeat === "monthly"
+              ? "each month"
+              : draft.repeat === "quarterly"
+                ? "every 3 months"
+                : "each year"}
+            , so you can check the amount first.
           </span>
         )}
 
         <div className="row-2">
-          <Field label="Category" error={errors.category} highlight={scanned.has('category')}>
+          <Field label="Category" error={errors.category} highlight={scanned.has("category")}>
             <div className="select-swatch">
               <span className="dot" style={catVar(selectedColor)} aria-hidden />
               <select
                 value={currentCategory}
                 onChange={(e) => {
-                  set('category', e.target.value);
+                  set("category", e.target.value);
                   setCategoryTouched(true);
                   setRemembered(null);
                 }}
@@ -380,8 +417,8 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
               </select>
             </div>
           </Field>
-          <Field label="Date" error={errors.date} highlight={scanned.has('date')}>
-            <input type="date" value={draft.date} onChange={(e) => set('date', e.target.value)} />
+          <Field label="Date" error={errors.date} highlight={scanned.has("date")}>
+            <input type="date" value={draft.date} onChange={(e) => set("date", e.target.value)} />
           </Field>
         </div>
 
@@ -390,36 +427,55 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
             <input
               type="text"
               value={draft.newCategory}
-              onChange={(e) => set('newCategory', e.target.value)}
+              onChange={(e) => set("newCategory", e.target.value)}
               placeholder="e.g. Training"
               autoFocus
             />
           </Field>
         )}
-        {draft.category === NEW_CATEGORY && <CategoryColorPicker value={newColor} onChange={(c) => set('newColor', c)} />}
-
-        <Field label="Receipt image (optional)">
-          <ImageInput value={draft.image} onChange={(v) => set('image', v)} onError={onError} />
-        </Field>
-        {draft.image && canScan && (
-          <button type="button" className="btn btn-secondary scan-btn" onClick={scan} disabled={scanning} aria-busy={scanning}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-              <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
-            </svg>
-            {scanning ? 'Reading receipt…' : 'Read receipt'}
-          </button>
+        {draft.category === NEW_CATEGORY && (
+          <CategoryColorPicker value={newColor} onChange={(c) => set("newColor", c)} />
         )}
 
+        <Field label="Receipt image (optional)">
+          <ImageInput value={draft.image} onChange={(v) => set("image", v)} onError={onError} />
+        </Field>
+        {draft.image && canScan && (
+          <button
+            type="button"
+            className="btn btn-secondary scan-btn"
+            onClick={scan}
+            disabled={scanning}
+            aria-busy={scanning}
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden
+            >
+              <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+            </svg>
+            {scanning ? "Reading receipt…" : "Read receipt"}
+          </button>
+        )}
       </fieldset>
 
       {duplicateOf && (
         <div className="dup-warning" role="alert">
           <p>
-            This looks like a receipt you’ve already added: <strong>{duplicateOf.name}</strong>,{' '}
+            This looks like a receipt you’ve already added: <strong>{duplicateOf.name}</strong>,{" "}
             {formatMoney(duplicateOf.total)} on {formatDate(duplicateOf.date)}.
           </p>
           <div className="dup-actions">
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => setDuplicateOf(null)}>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => setDuplicateOf(null)}
+            >
               Don’t save
             </button>
             <button
@@ -446,12 +502,12 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
             Cancel
           </button>
           <button type="submit" className="btn btn-primary" disabled={saving}>
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? "Saving…" : "Save changes"}
           </button>
         </div>
       ) : (
         <button type="submit" className="btn btn-primary btn-block" disabled={saving}>
-          {saving ? 'Saving…' : 'Add receipt'}
+          {saving ? "Saving…" : "Add receipt"}
         </button>
       )}
     </form>
@@ -473,7 +529,7 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <label className={`field${error ? ' has-error' : ''}${highlight ? ' scanned' : ''}`}>
+    <label className={`field${error ? " has-error" : ""}${highlight ? " scanned" : ""}`}>
       <span className="field-label">
         {label}
         {action}
