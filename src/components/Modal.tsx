@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 
 interface Props {
   label: string;
@@ -10,7 +10,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-export function Modal({ label, onClose, closeOnBackdrop = true, className = '', children }: Props) {
+export function Modal({ label, onClose, closeOnBackdrop = true, className = "", children }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   useEffect(() => {
@@ -21,27 +21,37 @@ export function Modal({ label, onClose, closeOnBackdrop = true, className = '', 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const onKey = (e: KeyboardEvent) => {
       // A field that handles Escape itself (e.g. to undo an edit) calls preventDefault.
-      if (e.key === 'Escape' && !e.defaultPrevented) onCloseRef.current();
-      else if (e.key === 'Tab') trapFocus(e, dialogRef.current);
+      if (e.key === "Escape" && !e.defaultPrevented) onCloseRef.current();
+      else if (e.key === "Tab") trapFocus(e, dialogRef.current);
     };
-    document.addEventListener('keydown', onKey);
+    document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
 
     // Focus the first field (or the dialog itself) on open.
-    const first = dialogRef.current?.querySelector<HTMLElement>('input, select, textarea');
+    const first = dialogRef.current?.querySelector<HTMLElement>("input, select, textarea");
     (first ?? dialogRef.current)?.focus();
 
     return () => {
-      document.removeEventListener('keydown', onKey);
+      document.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
       previouslyFocused?.focus?.();
     };
   }, []);
 
   return createPortal(
-    <div className="modal-backdrop" onMouseDown={(e) => closeOnBackdrop && e.target === e.currentTarget && onClose()}>
-      <div ref={dialogRef} className={`modal ${className}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => closeOnBackdrop && e.target === e.currentTarget && onClose()}
+    >
+      <div
+        ref={dialogRef}
+        className={`modal ${className}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
+      >
         {children}
       </div>
     </div>,

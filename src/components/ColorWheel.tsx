@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { hexToHsv, hsvToHex, isHex, normaliseHex, type Hsv } from '../lib/color';
+import { useRef, useState } from "react";
+import { hexToHsv, hsvToHex, isHex, normaliseHex, type Hsv } from "../lib/color";
 
 interface Props {
   value: string;
@@ -66,7 +66,7 @@ export function ColorWheel({ value, onChange }: Props) {
       <div
         ref={wheelRef}
         className="wheel"
-        style={{ '--v': hsv.v } as React.CSSProperties}
+        style={{ "--v": hsv.v } as React.CSSProperties}
         tabIndex={0}
         role="group"
         aria-label={`Colour wheel: hue ${Math.round(hsv.h)}°, saturation ${Math.round(hsv.s * 100)}%. Arrow keys adjust.`}
@@ -98,14 +98,14 @@ export function ColorWheel({ value, onChange }: Props) {
             min={0}
             max={100}
             value={Math.round(hsv.v * 100)}
-            style={{ '--full': fullBright } as React.CSSProperties}
+            style={{ "--full": fullBright } as React.CSSProperties}
             onChange={(e) => commit({ ...hsv, v: Number(e.target.value) / 100 })}
           />
         </label>
         <label className="field">
           <span className="field-label">Hex</span>
           <div className="hex-input">
-            <span className="dot" style={{ '--cat': current } as React.CSSProperties} aria-hidden />
+            <span className="dot" style={{ "--cat": current } as React.CSSProperties} aria-hidden />
             <input
               type="text"
               value={hexText}

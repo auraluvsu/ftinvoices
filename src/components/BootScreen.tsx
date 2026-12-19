@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { useAuth } from '../authContext';
+import { useState } from "react";
+import { useAuth } from "../authContext";
 
-type Phase = { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'no-client' };
+type Phase = { kind: "loading" } | { kind: "error"; message: string } | { kind: "no-client" };
 
 interface Props {
   phase: Phase;
@@ -12,11 +12,11 @@ interface Props {
 /** Full-page states shown before the books are ready: loading, load error, first client. */
 export function BootScreen({ phase, onRetry, onCreateClient }: Props) {
   const { signOut, session } = useAuth();
-  const [name, setName] = useState('');
+  const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  if (phase.kind === 'loading') {
+  if (phase.kind === "loading") {
     return (
       <main className="signin" aria-busy="true">
         <div className="spinner" role="status" aria-label="Loading your books" />
@@ -26,7 +26,7 @@ export function BootScreen({ phase, onRetry, onCreateClient }: Props) {
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return setError('Enter a name');
+    if (!name.trim()) return setError("Enter a name");
     setBusy(true);
     setError(null);
     try {
@@ -40,7 +40,7 @@ export function BootScreen({ phase, onRetry, onCreateClient }: Props) {
   return (
     <main className="signin">
       <div className="card signin-card">
-        {phase.kind === 'error' ? (
+        {phase.kind === "error" ? (
           <>
             <h1>Couldn’t load your books</h1>
             <p className="muted">{phase.message}</p>
@@ -51,19 +51,28 @@ export function BootScreen({ phase, onRetry, onCreateClient }: Props) {
         ) : (
           <form className="first-client" onSubmit={create} noValidate>
             <h1>Who are you bookkeeping for?</h1>
-            <p className="muted">Each client gets their own receipts, categories and VAT quarters. You can add more later.</p>
-            <label className={`field${error ? ' has-error' : ''}`}>
+            <p className="muted">
+              Each client gets their own receipts, categories and VAT quarters. You can add more
+              later.
+            </p>
+            <label className={`field${error ? " has-error" : ""}`}>
               <span className="field-label">Client name</span>
-              <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Smith Plumbing Ltd" autoFocus />
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Smith Plumbing Ltd"
+                autoFocus
+              />
               {error && <span className="field-error">{error}</span>}
             </label>
             <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
-              {busy ? 'Creating…' : 'Create client'}
+              {busy ? "Creating…" : "Create client"}
             </button>
           </form>
         )}
         <p className="muted signin-foot">
-          Signed in as {session.user.email} ·{' '}
+          Signed in as {session.user.email} ·{" "}
           <button type="button" className="link-btn" onClick={() => signOut()}>
             Sign out
           </button>

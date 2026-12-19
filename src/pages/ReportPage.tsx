@@ -1,10 +1,10 @@
-import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { useAppData } from '../appData';
-import { formatDate, formatMoney, formatMonthKey, todayIso } from '../lib/format';
-import { groupByMonth, sumTotals } from '../lib/receipts';
-import { categoryBreakdown } from '../lib/quarters';
-import { vatReturnBoxes } from '../lib/vatReturn';
+import { useMemo } from "react";
+import { Link, useSearchParams } from "react-router";
+import { useAppData } from "../appData";
+import { formatDate, formatMoney, formatMonthKey, todayIso } from "../lib/format";
+import { groupByMonth, sumTotals } from "../lib/receipts";
+import { categoryBreakdown } from "../lib/quarters";
+import { vatReturnBoxes } from "../lib/vatReturn";
 
 const isDate = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.test(s);
 
@@ -15,13 +15,19 @@ const isDate = (s: string | null): s is string => !!s && /^\d{4}-\d{2}-\d{2}$/.t
 export function ReportPage() {
   const [params] = useSearchParams();
   const { client, receipts } = useAppData();
-  const from = params.get('from');
-  const to = params.get('to');
+  const from = params.get("from");
+  const to = params.get("to");
   const valid = isDate(from) && isDate(to) && from <= to;
-  const title = params.get('title') || (valid ? `${formatDate(from)} – ${formatDate(to)}` : 'Report');
+  const title =
+    params.get("title") || (valid ? `${formatDate(from)} – ${formatDate(to)}` : "Report");
 
   const list = useMemo(
-    () => (valid ? receipts.filter((r) => r.date >= from && r.date <= to).sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt) : []),
+    () =>
+      valid
+        ? receipts
+            .filter((r) => r.date >= from && r.date <= to)
+            .sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
+        : [],
     [receipts, from, to, valid],
   );
   const t = sumTotals(list);
@@ -77,7 +83,7 @@ export function ReportPage() {
         </div>
         <div>
           <span>Purchases ex. VAT (Box 7)</span>
-          <strong>£{boxes.box7.toLocaleString('en-GB')}</strong>
+          <strong>£{boxes.box7.toLocaleString("en-GB")}</strong>
         </div>
       </section>
 

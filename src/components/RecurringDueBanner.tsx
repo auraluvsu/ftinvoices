@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import { useAppData } from '../appData';
-import { formatMoney } from '../lib/format';
-import { RecurringReviewModal } from './RecurringReviewModal';
+import { useState } from "react";
+import { useAppData } from "../appData";
+import { formatMoney } from "../lib/format";
+import { RecurringReviewModal } from "./RecurringReviewModal";
 
-const HIDE_KEY = 'ftinvoices.recurringBannerHidden';
+const HIDE_KEY = "ftinvoices.recurringBannerHidden";
 const hiddenThisSession = () => {
   try {
-    return sessionStorage.getItem(HIDE_KEY) === '1';
+    return sessionStorage.getItem(HIDE_KEY) === "1";
   } catch {
     return false;
   }
@@ -22,7 +22,7 @@ export function RecurringDueBanner() {
   const hide = () => {
     setHidden(true);
     try {
-      sessionStorage.setItem(HIDE_KEY, '1');
+      sessionStorage.setItem(HIDE_KEY, "1");
     } catch {
       /* non-essential */
     }
@@ -34,15 +34,15 @@ export function RecurringDueBanner() {
         <div className="recurring-banner" role="status">
           <span>
             <strong>
-              {count} recurring expense{count === 1 ? ' is' : 's are'} due
+              {count} recurring expense{count === 1 ? " is" : "s are"} due
             </strong>
             <span className="muted">
-              {' '}
-              ·{' '}
+              {" "}
+              ·{" "}
               {dueRecurring
                 .slice(0, 3)
                 .map((d) => `${d.expense.name} ${formatMoney(d.expense.total)}`)
-                .join(', ')}
+                .join(", ")}
               {dueRecurring.length > 3 && ` and ${dueRecurring.length - 3} more`}
             </span>
           </span>
@@ -50,7 +50,11 @@ export function RecurringDueBanner() {
             <button type="button" className="btn btn-ghost btn-sm" onClick={hide}>
               Not now
             </button>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => setReviewing(true)}>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => setReviewing(true)}
+            >
               Review
             </button>
           </span>

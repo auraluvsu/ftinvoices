@@ -1,25 +1,35 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from "react";
 
 /** Colours for the built-in categories. */
 export const DEFAULT_CATEGORY_COLORS: Record<string, string> = {
-  Equipment: '#2f5bd3', // royal blue
-  Fuel: '#e3120b', // bold red
-  'Meals & entertainment': '#d1149a', // magenta
-  'Office supplies': '#00b4d8', // cyan
-  'Software & subscriptions': '#b8860b', // dark gold
-  Travel: '#ffffff', // white
-  Utilities: '#228b22', // forest green
-  Other: '#ff8c00', // orange
+  Equipment: "#2f5bd3", // royal blue
+  Fuel: "#e3120b", // bold red
+  "Meals & entertainment": "#d1149a", // magenta
+  "Office supplies": "#00b4d8", // cyan
+  "Software & subscriptions": "#b8860b", // dark gold
+  Travel: "#ffffff", // white
+  Utilities: "#228b22", // forest green
+  Other: "#ff8c00", // orange
 };
 
 /** Quick picks offered when creating a new category (alongside the colour wheel). */
-export const SUGGESTED_COLORS = ['#7c4dff', '#00897b', '#ec407a', '#8d6e63', '#9ccc65', '#3949ab', '#607d8b', '#ffd54f'];
+export const SUGGESTED_COLORS = [
+  "#7c4dff",
+  "#00897b",
+  "#ec407a",
+  "#8d6e63",
+  "#9ccc65",
+  "#3949ab",
+  "#607d8b",
+  "#ffd54f",
+];
 
 /** Neutral colour for aggregate rows such as "3 other categories". */
-export const NEUTRAL_COLOR = 'var(--muted)';
+export const NEUTRAL_COLOR = "var(--muted)";
 
 /** Inline style that exposes a category colour to CSS as `--cat`. */
-export const catVar = (color: string, extra?: CSSProperties) => ({ '--cat': color, ...extra }) as CSSProperties;
+export const catVar = (color: string, extra?: CSSProperties) =>
+  ({ "--cat": color, ...extra }) as CSSProperties;
 
 /** Stable colour for categories that were created before colours existed. */
 export function fallbackColor(name: string): string {
@@ -38,7 +48,7 @@ export const isHex = (s: string) => /^#?[0-9a-f]{6}$/i.test(s.trim());
 
 export function normaliseHex(s: string): string {
   const t = s.trim().toLowerCase();
-  return t.startsWith('#') ? t : `#${t}`;
+  return t.startsWith("#") ? t : `#${t}`;
 }
 
 export function hsvToHex({ h, s, v }: Hsv): string {
@@ -46,7 +56,13 @@ export function hsvToHex({ h, s, v }: Hsv): string {
     const k = (n + h / 60) % 6;
     return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
   };
-  return `#${[f(5), f(3), f(1)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('')}`;
+  return `#${[f(5), f(3), f(1)]
+    .map((x) =>
+      Math.round(x * 255)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
 }
 
 export function hexToHsv(hex: string): Hsv {

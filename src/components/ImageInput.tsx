@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { compressImage, imageFromDataTransfer } from '../lib/image';
+import { useEffect, useRef, useState } from "react";
+import { compressImage, imageFromDataTransfer } from "../lib/image";
 
 interface Props {
   value?: string;
@@ -19,7 +19,7 @@ export function ImageInput({ value, onChange, onError }: Props) {
     try {
       onChange(await compressImage(file));
     } catch (e) {
-      onError(e instanceof Error ? e.message : 'Could not read that image');
+      onError(e instanceof Error ? e.message : "Could not read that image");
     } finally {
       setBusy(false);
     }
@@ -41,8 +41,8 @@ export function ImageInput({ value, onChange, onError }: Props) {
         void acceptRef.current(file);
       }
     };
-    window.addEventListener('paste', onPaste);
-    return () => window.removeEventListener('paste', onPaste);
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
   }, []);
 
   if (value) {
@@ -50,10 +50,18 @@ export function ImageInput({ value, onChange, onError }: Props) {
       <div className="image-preview" ref={rootRef}>
         <img src={value} alt="Receipt preview" />
         <div className="image-preview-actions">
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={() => fileRef.current?.click()}
+          >
             Replace
           </button>
-          <button type="button" className="btn btn-ghost btn-sm danger" onClick={() => onChange(undefined)}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm danger"
+            onClick={() => onChange(undefined)}
+          >
             Remove
           </button>
         </div>
@@ -65,12 +73,12 @@ export function ImageInput({ value, onChange, onError }: Props) {
   return (
     <div
       ref={rootRef}
-      className={`dropzone${dragging ? ' dragging' : ''}`}
+      className={`dropzone${dragging ? " dragging" : ""}`}
       role="button"
       tabIndex={0}
       onClick={() => fileRef.current?.click()}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           fileRef.current?.click();
         }
@@ -90,7 +98,15 @@ export function ImageInput({ value, onChange, onError }: Props) {
         <span>Processing…</span>
       ) : (
         <>
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            aria-hidden
+          >
             <rect x="3" y="3" width="18" height="18" rx="3" />
             <circle cx="8.5" cy="8.5" r="1.5" />
             <path d="m21 15-5-5L5 21" />
@@ -123,7 +139,7 @@ function HiddenFileInput({
       hidden
       onChange={(e) => {
         onFile(e.target.files?.[0] ?? null);
-        e.target.value = '';
+        e.target.value = "";
       }}
     />
   );

@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { formatMoney, formatMoneyShort } from '../lib/format';
-import { sumTotals } from '../lib/receipts';
-import { axisLabel, type QuarterPoint, type QuarterStagger } from '../lib/quarters';
+import { useState } from "react";
+import { formatMoney, formatMoneyShort } from "../lib/format";
+import { sumTotals } from "../lib/receipts";
+import { axisLabel, type QuarterPoint, type QuarterStagger } from "../lib/quarters";
 
 interface Props {
   quarters: QuarterPoint[]; // oldest first
@@ -21,7 +21,11 @@ export function QuarterChart({ quarters, stagger }: Props) {
   const [active, setActive] = useState<number | null>(null);
   const [showTable, setShowTable] = useState(false);
 
-  const rows = quarters.map((q) => ({ ...q, t: sumTotals(q.receipts), axis: axisLabel(q.start, stagger) }));
+  const rows = quarters.map((q) => ({
+    ...q,
+    t: sumTotals(q.receipts),
+    axis: axisLabel(q.start, stagger),
+  }));
   const max = Math.max(...rows.map((r) => r.t.total), 0);
   const step = niceStep(max / 4 || 25);
   const top = Math.max(step, Math.ceil(max / step) * step);
@@ -35,8 +39,13 @@ export function QuarterChart({ quarters, stagger }: Props) {
           <h3>Spend per quarter</h3>
           <span className="muted">Total including VAT · last {rows.length} quarters</span>
         </div>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setShowTable((s) => !s)} aria-pressed={showTable}>
-          {showTable ? 'Chart' : 'Table'}
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => setShowTable((s) => !s)}
+          aria-pressed={showTable}
+        >
+          {showTable ? "Chart" : "Table"}
         </button>
       </header>
 
@@ -84,8 +93,8 @@ export function QuarterChart({ quarters, stagger }: Props) {
                   <button
                     key={r.start}
                     type="button"
-                    className={`bar-col${active === i ? ' active' : ''}${isCurrent ? ' current' : ''}`}
-                    style={{ '--i': i } as React.CSSProperties}
+                    className={`bar-col${active === i ? " active" : ""}${isCurrent ? " current" : ""}`}
+                    style={{ "--i": i } as React.CSSProperties}
                     onMouseEnter={() => setActive(i)}
                     onFocus={() => setActive(i)}
                     onBlur={() => setActive(null)}
@@ -99,7 +108,11 @@ export function QuarterChart({ quarters, stagger }: Props) {
                     )}
                     <span className="bar" style={{ height: `${h}%` }} />
                     {active === i && (
-                      <span className={`chart-tip${i > rows.length / 2 ? ' left' : ''}`} style={{ bottom: `${Math.min(h, 80)}%` }} role="tooltip">
+                      <span
+                        className={`chart-tip${i > rows.length / 2 ? " left" : ""}`}
+                        style={{ bottom: `${Math.min(h, 80)}%` }}
+                        role="tooltip"
+                      >
                         <strong>{r.label === r.range ? r.range : `${r.label} · ${r.range}`}</strong>
                         <span>
                           Total <b>{formatMoney(r.t.total)}</b>
@@ -111,8 +124,8 @@ export function QuarterChart({ quarters, stagger }: Props) {
                           Net <b>{formatMoney(r.t.net)}</b>
                         </span>
                         <span className="muted">
-                          {r.t.count} receipt{r.t.count === 1 ? '' : 's'}
-                          {isCurrent ? ' · in progress' : ''}
+                          {r.t.count} receipt{r.t.count === 1 ? "" : "s"}
+                          {isCurrent ? " · in progress" : ""}
                         </span>
                       </span>
                     )}
@@ -123,7 +136,7 @@ export function QuarterChart({ quarters, stagger }: Props) {
           </div>
           <div className="bar-chart-x" aria-hidden>
             {rows.map((r, i) => (
-              <span key={r.start} className={i === last ? 'current' : ''}>
+              <span key={r.start} className={i === last ? "current" : ""}>
                 {r.axis[0]}
                 <small>{r.axis[1]}</small>
               </span>

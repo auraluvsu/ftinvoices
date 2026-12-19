@@ -1,6 +1,6 @@
-import type { QuarterStagger } from './lib/quarters';
-import type { VatRate } from './lib/vatRates';
-import type { Frequency } from './lib/recurring';
+import type { QuarterStagger } from "./lib/quarters";
+import type { VatRate } from "./lib/vatRates";
+import type { Frequency } from "./lib/recurring";
 
 export interface Receipt {
   id: string;
@@ -113,8 +113,8 @@ export interface NewCategory {
   color: string;
 }
 
-export type SortField = 'date' | 'total' | 'vat' | 'name';
-export type SortDir = 'asc' | 'desc';
+export type SortField = "date" | "total" | "vat" | "name";
+export type SortDir = "asc" | "desc";
 
 export interface MonthFilters {
   minTotal: string;
@@ -128,14 +128,14 @@ export interface MonthFilters {
 }
 
 export const emptyFilters: MonthFilters = {
-  minTotal: '',
-  maxTotal: '',
-  minVat: '',
-  maxVat: '',
-  dateFrom: '',
-  dateTo: '',
+  minTotal: "",
+  maxTotal: "",
+  minVat: "",
+  maxVat: "",
+  dateFrom: "",
+  dateTo: "",
   categories: [],
   vatRates: [],
 };
 
-export type Theme = 'system' | 'light' | 'dark';
+export type Theme = "system" | "light" | "dark";

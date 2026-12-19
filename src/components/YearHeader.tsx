@@ -1,6 +1,6 @@
-import type { Receipt } from '../types';
-import { formatMoney } from '../lib/format';
-import { sumTotals } from '../lib/receipts';
+import type { Receipt } from "../types";
+import { formatMoney } from "../lib/format";
+import { sumTotals } from "../lib/receipts";
 
 export function YearHeader({ year, receipts }: { year: string; receipts: Receipt[] }) {
   const t = sumTotals(receipts);
@@ -9,7 +9,7 @@ export function YearHeader({ year, receipts }: { year: string; receipts: Receipt
       <div className="year-title">
         <h2>{year}</h2>
         <span className="muted">
-          {t.count} receipt{t.count === 1 ? '' : 's'}
+          {t.count} receipt{t.count === 1 ? "" : "s"}
         </span>
       </div>
       <dl className="year-totals">

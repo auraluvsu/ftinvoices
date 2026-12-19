@@ -1,5 +1,5 @@
-import type { Receipt } from '../types';
-import { LOCALE } from './format';
+import type { Receipt } from "../types";
+import { LOCALE } from "./format";
 
 /**
  * HMRC VAT quarters come in three staggers. The number is the month offset of
@@ -11,9 +11,9 @@ import { LOCALE } from './format';
 export type QuarterStagger = 0 | 1 | 2;
 
 export const STAGGER_OPTIONS: { value: QuarterStagger; label: string }[] = [
-  { value: 0, label: 'Mar, Jun, Sep, Dec (calendar)' },
-  { value: 1, label: 'Apr, Jul, Oct, Jan' },
-  { value: 2, label: 'May, Aug, Nov, Feb' },
+  { value: 0, label: "Mar, Jun, Sep, Dec (calendar)" },
+  { value: 1, label: "Apr, Jul, Oct, Jan" },
+  { value: 2, label: "May, Aug, Nov, Feb" },
 ];
 
 export interface QuarterMonth {
@@ -32,16 +32,17 @@ export interface QuarterGroup {
 }
 
 const toAbs = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1;
-const absToKey = (abs: number) => `${Math.floor(abs / 12)}-${String((abs % 12) + 1).padStart(2, '0')}`;
+const absToKey = (abs: number) =>
+  `${Math.floor(abs / 12)}-${String((abs % 12) + 1).padStart(2, "0")}`;
 const monthName = (abs: number, withYear: boolean) =>
   new Date(Math.floor(abs / 12), abs % 12, 1).toLocaleDateString(LOCALE, {
-    month: 'short',
-    ...(withYear ? { year: 'numeric' } : {}),
+    month: "short",
+    ...(withYear ? { year: "numeric" } : {}),
   });
 
 export function quarterStart(iso: string, stagger: QuarterStagger): number {
   const abs = toAbs(iso);
-  return abs - ((((abs % 12) - stagger) % 3) + 3) % 3;
+  return abs - (((((abs % 12) - stagger) % 3) + 3) % 3);
 }
 
 function describe(start: number, stagger: QuarterStagger) {
@@ -50,7 +51,8 @@ function describe(start: number, stagger: QuarterStagger) {
   const range = sameYear
     ? `${monthName(start, false)} – ${monthName(end, true)}`
     : `${monthName(start, true)} – ${monthName(end, true)}`;
-  const label = stagger === 0 ? `Q${Math.floor((start % 12) / 3) + 1} ${Math.floor(start / 12)}` : range;
+  const label =
+    stagger === 0 ? `Q${Math.floor((start % 12) / 3) + 1} ${Math.floor(start / 12)}` : range;
   return { label, range };
 }
 
@@ -126,15 +128,24 @@ export function recentQuarters(
 
 /** A quarter with no receipts (e.g. one that only has income). */
 export function emptyQuarter(start: number, stagger: QuarterStagger): QuarterGroup {
-  return { start, ...describe(start, stagger), receipts: [], months: [0, 1, 2].map((i) => ({ key: absToKey(start + i), receipts: [] })) };
+  return {
+    start,
+    ...describe(start, stagger),
+    receipts: [],
+    months: [0, 1, 2].map((i) => ({ key: absToKey(start + i), receipts: [] })),
+  };
 }
 
 /** First and last day of the quarter starting at absolute month `start`, as YYYY-MM-DD. */
 export function quarterPeriod(start: number): { from: string; to: string } {
   const end = start + 2;
   const lastDay = new Date(Math.floor(end / 12), (end % 12) + 1, 0).getDate();
-  return { from: `${absToKey(start)}-01`, to: `${absToKey(end)}-${String(lastDay).padStart(2, '0')}` };
+  return {
+    from: `${absToKey(start)}-01`,
+    to: `${absToKey(end)}-${String(lastDay).padStart(2, "0")}`,
+  };
 }
 
 /** First day of the month after the quarter ends, as a Date (local time). */
-export const quarterEndExclusive = (start: number) => new Date(Math.floor((start + 3) / 12), (start + 3) % 12, 1);
+export const quarterEndExclusive = (start: number) =>
+  new Date(Math.floor((start + 3) / 12), (start + 3) % 12, 1);

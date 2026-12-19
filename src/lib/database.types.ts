@@ -62,11 +62,11 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: 'categories_client_id_fkey';
-            columns: ['client_id'];
+            foreignKeyName: "categories_client_id_fkey";
+            columns: ["client_id"];
             isOneToOne: false;
-            referencedRelation: 'clients';
-            referencedColumns: ['id'];
+            referencedRelation: "clients";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -109,11 +109,11 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: 'filed_quarters_client_id_fkey';
-            columns: ['client_id'];
+            foreignKeyName: "filed_quarters_client_id_fkey";
+            columns: ["client_id"];
             isOneToOne: false;
-            referencedRelation: 'clients';
-            referencedColumns: ['id'];
+            referencedRelation: "clients";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -162,18 +162,18 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: 'recurring_expenses_category_id_client_id_fkey';
-            columns: ['category_id', 'client_id'];
+            foreignKeyName: "recurring_expenses_category_id_client_id_fkey";
+            columns: ["category_id", "client_id"];
             isOneToOne: false;
-            referencedRelation: 'categories';
-            referencedColumns: ['id', 'client_id'];
+            referencedRelation: "categories";
+            referencedColumns: ["id", "client_id"];
           },
           {
-            foreignKeyName: 'recurring_expenses_client_id_fkey';
-            columns: ['client_id'];
+            foreignKeyName: "recurring_expenses_client_id_fkey";
+            columns: ["client_id"];
             isOneToOne: false;
-            referencedRelation: 'clients';
-            referencedColumns: ['id'];
+            referencedRelation: "clients";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -222,11 +222,11 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: 'income_client_id_fkey';
-            columns: ['client_id'];
+            foreignKeyName: "income_client_id_fkey";
+            columns: ["client_id"];
             isOneToOne: false;
-            referencedRelation: 'clients';
-            referencedColumns: ['id'];
+            referencedRelation: "clients";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -275,18 +275,18 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: 'receipts_category_id_client_id_fkey';
-            columns: ['category_id', 'client_id'];
+            foreignKeyName: "receipts_category_id_client_id_fkey";
+            columns: ["category_id", "client_id"];
             isOneToOne: false;
-            referencedRelation: 'categories';
-            referencedColumns: ['id', 'client_id'];
+            referencedRelation: "categories";
+            referencedColumns: ["id", "client_id"];
           },
           {
-            foreignKeyName: 'receipts_client_id_fkey';
-            columns: ['client_id'];
+            foreignKeyName: "receipts_client_id_fkey";
+            columns: ["client_id"];
             isOneToOne: false;
-            referencedRelation: 'clients';
-            referencedColumns: ['id'];
+            referencedRelation: "clients";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -298,8 +298,8 @@ export type Database = {
   };
 };
 
-type PublicTables = Database['public']['Tables'];
+type PublicTables = Database["public"]["Tables"];
 /** A table's row type, e.g. `Tables<'receipts'>`. */
-export type Tables<T extends keyof PublicTables> = PublicTables[T]['Row'];
-export type TablesInsert<T extends keyof PublicTables> = PublicTables[T]['Insert'];
-export type TablesUpdate<T extends keyof PublicTables> = PublicTables[T]['Update'];
+export type Tables<T extends keyof PublicTables> = PublicTables[T]["Row"];
+export type TablesInsert<T extends keyof PublicTables> = PublicTables[T]["Insert"];
+export type TablesUpdate<T extends keyof PublicTables> = PublicTables[T]["Update"];

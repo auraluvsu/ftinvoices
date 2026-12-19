@@ -1,4 +1,4 @@
-import type { ScanResult } from './db';
+import type { ScanResult } from "./db";
 
 /** The form fields a scan can fill, as the strings the inputs hold. */
 export interface ScanFields {

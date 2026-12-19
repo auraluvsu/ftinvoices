@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { catVar, SUGGESTED_COLORS } from '../lib/color';
-import { ColorWheel } from './ColorWheel';
+import { useState } from "react";
+import { catVar, SUGGESTED_COLORS } from "../lib/color";
+import { ColorWheel } from "./ColorWheel";
 
 interface Props {
   value: string;
@@ -23,14 +23,14 @@ export function CategoryColorPicker({ value, onChange }: Props) {
             role="radio"
             aria-checked={value === c}
             aria-label={c}
-            className={`swatch${value === c ? ' selected' : ''}`}
+            className={`swatch${value === c ? " selected" : ""}`}
             style={catVar(c)}
             onClick={() => onChange(c)}
           />
         ))}
         <button
           type="button"
-          className={`swatch swatch-wheel${isCustom ? ' selected' : ''}`}
+          className={`swatch swatch-wheel${isCustom ? " selected" : ""}`}
           style={catVar(value)}
           aria-expanded={showWheel}
           aria-label="Choose a custom colour from the colour wheel"

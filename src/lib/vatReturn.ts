@@ -1,4 +1,4 @@
-import type { Income, Receipt } from '../types';
+import type { Income, Receipt } from "../types";
 
 /** The boxes of a UK VAT return, worked out from a quarter's receipts and income. */
 export interface VatReturnBoxes {
@@ -30,7 +30,7 @@ export function vatReturnBoxes(receipts: Receipt[], income: Income[] = []): VatR
   let sales = 0;
   for (const i of income) {
     outputVat += Math.round(i.vat * 100);
-    if (i.vatRate !== 'outside') sales += Math.round(i.net * 100);
+    if (i.vatRate !== "outside") sales += Math.round(i.net * 100);
   }
   return {
     box1: outputVat / 100,

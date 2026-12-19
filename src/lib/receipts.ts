@@ -1,6 +1,6 @@
-import type { MonthFilters, Receipt, SortDir, SortField } from '../types';
-import { monthKey } from './format';
-import type { VatRate } from './vatRates';
+import type { MonthFilters, Receipt, SortDir, SortField } from "../types";
+import { monthKey } from "./format";
+import type { VatRate } from "./vatRates";
 
 export interface MonthGroup {
   key: string; // YYYY-MM
@@ -31,7 +31,7 @@ export function sumTotals(receipts: Receipt[]) {
   return { total, vat, net: total - vat, count: receipts.length };
 }
 
-const num = (s: string) => (s.trim() === '' ? null : Number(s));
+const num = (s: string) => (s.trim() === "" ? null : Number(s));
 
 export function applyFilters(receipts: Receipt[], f: MonthFilters): Receipt[] {
   const minT = num(f.minTotal);
@@ -52,21 +52,21 @@ export function applyFilters(receipts: Receipt[], f: MonthFilters): Receipt[] {
 }
 
 export function sortReceipts(receipts: Receipt[], field: SortField, dir: SortDir): Receipt[] {
-  const sign = dir === 'asc' ? 1 : -1;
+  const sign = dir === "asc" ? 1 : -1;
   return [...receipts].sort((a, b) => {
     let cmp: number;
     switch (field) {
-      case 'date':
+      case "date":
         cmp = a.date.localeCompare(b.date) || a.createdAt - b.createdAt;
         break;
-      case 'total':
+      case "total":
         cmp = a.total - b.total;
         break;
-      case 'vat':
+      case "vat":
         cmp = a.vat - b.vat;
         break;
-      case 'name':
-        cmp = a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+      case "name":
+        cmp = a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
         break;
     }
     return cmp * sign;
@@ -75,7 +75,7 @@ export function sortReceipts(receipts: Receipt[], field: SortField, dir: SortDir
 
 export function activeFilterCount(f: MonthFilters): number {
   return (
-    [f.minTotal, f.maxTotal, f.minVat, f.maxVat, f.dateFrom, f.dateTo].filter((v) => v !== '')
+    [f.minTotal, f.maxTotal, f.minVat, f.maxVat, f.dateFrom, f.dateTo].filter((v) => v !== "")
       .length +
     (f.categories.length ? 1 : 0) +
     (f.vatRates.length ? 1 : 0)
@@ -116,12 +116,19 @@ export interface Supplier {
 
 /** Past suppliers keyed by lower-cased, trimmed name, remembering the most recent category. */
 export function supplierMemory(receipts: Receipt[]): Map<string, Supplier> {
-  const sorted = [...receipts].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt);
+  const sorted = [...receipts].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt,
+  );
   const map = new Map<string, Supplier>();
   for (const r of sorted) {
     const key = r.name.trim().toLowerCase();
     if (!key) continue;
-    map.set(key, { name: r.name.trim(), category: r.category, vatRate: r.vatRate, count: (map.get(key)?.count ?? 0) + 1 });
+    map.set(key, {
+      name: r.name.trim(),
+      category: r.category,
+      vatRate: r.vatRate,
+      count: (map.get(key)?.count ?? 0) + 1,
+    });
   }
   return map;
 }
@@ -131,13 +138,15 @@ export function supplierMemory(receipts: Receipt[]): Map<string, Supplier> {
  * a number like "60" or "12.5" also matches totals/VAT that start with it (60.00, 12.50).
  */
 export function searchReceipts(receipts: Receipt[], query: string): Receipt[] {
-  const words = query.trim().toLowerCase().replace(/£/g, '').split(/\s+/).filter(Boolean);
+  const words = query.trim().toLowerCase().replace(/£/g, "").split(/\s+/).filter(Boolean);
   if (!words.length) return receipts;
   return receipts.filter((r) => {
     const text = `${r.name} ${r.category}`.toLowerCase();
     const amounts = [r.total.toFixed(2), r.vat.toFixed(2)];
     return words.every(
-      (w) => text.includes(w) || (/^\d+(\.\d{0,2})?$/.test(w) && amounts.some((a) => a.startsWith(w.replace(/\.$/, '')))),
+      (w) =>
+        text.includes(w) ||
+        (/^\d+(\.\d{0,2})?$/.test(w) && amounts.some((a) => a.startsWith(w.replace(/\.$/, "")))),
     );
   });
 }
