@@ -137,6 +137,8 @@ function HiddenFileInput({
       accept="image/*"
       capture="environment"
       hidden
+      // The dropzone around this input opens it on click; don't let that click bubble back up.
+      onClick={(e) => e.stopPropagation()}
       onChange={(e) => {
         onFile(e.target.files?.[0] ?? null);
         e.target.value = "";

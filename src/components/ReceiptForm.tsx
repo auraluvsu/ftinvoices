@@ -437,7 +437,7 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
           <CategoryColorPicker value={newColor} onChange={(c) => set("newColor", c)} />
         )}
 
-        <Field label="Receipt image (optional)">
+        <Field label="Receipt image (optional)" group>
           <ImageInput value={draft.image} onChange={(v) => set("image", v)} onError={onError} />
         </Field>
         {draft.image && canScan && (
@@ -519,6 +519,7 @@ function Field({
   error,
   action,
   highlight,
+  group,
   children,
 }: {
   label: string;
@@ -526,16 +527,26 @@ function Field({
   action?: React.ReactNode;
   /** Briefly marks a field that was just filled in by scanning. */
   highlight?: boolean;
+  /**
+   * For content that handles its own clicks: renders a group instead of a <label>, which would
+   * pass every tap on to the input inside (opening the camera a second time for photos).
+   */
+  group?: boolean;
   children: React.ReactNode;
 }) {
+  const Tag = group ? "div" : "label";
   return (
-    <label className={`field${error ? " has-error" : ""}${highlight ? " scanned" : ""}`}>
+    <Tag
+      className={`field${error ? " has-error" : ""}${highlight ? " scanned" : ""}`}
+      role={group ? "group" : undefined}
+      aria-label={group ? label : undefined}
+    >
       <span className="field-label">
         {label}
         {action}
       </span>
       {children}
       {error && <span className="field-error">{error}</span>}
-    </label>
+    </Tag>
   );
 }
