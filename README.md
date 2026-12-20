@@ -11,6 +11,7 @@ Built with React + TypeScript (Vite), with data stored in Supabase behind Google
 - Record a receipt's name, total (inc. VAT), VAT, category, date and an optional photo (upload, drag & drop or paste).
 - Each receipt has a **VAT rate**: standard 20%, reduced 5%, zero-rated, exempt, or no VAT (supplier not VAT registered). "Calc" works out VAT from the VAT-inclusive total at that rate; the last three fix VAT at £0. A known supplier brings its last rate with it.
 - **Read receipt** fills in the shop name, total, VAT, date and category from the photo using Claude. It only fills empty fields and briefly highlights what it filled.
+- **Ask about your books** on the overview answers questions such as “What was our biggest expense in Q1?” using Claude. The app does the lookups and sums, and it can only read your records.
 - **Supplier memory**: the name field suggests past suppliers, and picking one sets the category you last used for it.
 - **Duplicate warning**: saving a receipt with the same supplier and total as one within 3 days asks before saving it twice.
 - Click any receipt to edit it in a popup; delete with Undo.
@@ -100,9 +101,11 @@ src/
     export.ts               xlsx / CSV / JSON export
     color.ts, image.ts, format.ts
     scan.ts                 which form fields a receipt scan fills
+    askBooks.ts             lookups behind “Ask about your books”
 supabase/
   schema.sql                tables, row-level security, storage bucket
   functions/scan-receipt/   Edge Function that reads receipts with Claude
+  functions/ask-books/      Edge Function that passes questions about the books to Claude
                             (index.ts wires Deno; handler.ts holds the tested logic)
   README.md                 detailed Supabase setup
 docs/

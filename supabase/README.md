@@ -54,6 +54,16 @@ Only signed-in users can use it: the function checks your Supabase session itsel
 
 Until the function is deployed, **Read receipt** says it isn't set up the first time it's clicked, then hides itself for the rest of the browser session. To hide it completely, set `VITE_SCAN_ENABLED=false` in `.env.local` (and in your host's environment variables).
 
+## 5. Questions about your books (optional)
+
+"Ask about your books" on the overview uses the `ask-books` Edge Function and the same `ANTHROPIC_API_KEY` secret as receipt scanning:
+
+```sh
+npx supabase functions deploy ask-books
+```
+
+Claude chooses a lookup, and the app runs it on the records it already has open ([`askBooks.ts`](../src/lib/askBooks.ts)), so the figures come from the app's own code. The function never reads the database, and there is no lookup that changes anything. Anthropic receives the question, a short summary (business name, categories, recurring expenses, filed quarters) and the records or totals each lookup returns, but no photos.
+
 ## Hosting
 
 The app is a single-page app: configure your host to serve `index.html` for unknown paths (e.g. `/receipts`).
