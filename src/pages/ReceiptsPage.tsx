@@ -194,6 +194,7 @@ export function ReceiptsPage() {
             {view === "quarterly" ? (
               <QuarterlyReview
                 receipts={shown}
+                partial={searching}
                 stagger={stagger}
                 onEditSettings={openClientSettings}
                 onExport={exportList}
