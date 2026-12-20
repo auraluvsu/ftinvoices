@@ -1,4 +1,10 @@
-import type { MonthFilters, Receipt, SortDir, SortField } from "../types";
+import {
+  emptyFilters,
+  type MonthFilters,
+  type Receipt,
+  type SortDir,
+  type SortField,
+} from "../types";
 import { monthKey } from "./format";
 import type { VatRate } from "./vatRates";
 
@@ -49,6 +55,23 @@ export function applyFilters(receipts: Receipt[], f: MonthFilters): Receipt[] {
     if (f.vatRates.length && !f.vatRates.includes(r.vatRate)) return false;
     return true;
   });
+}
+
+/** The receipts page's filter. Prices are as typed; empty means no limit. */
+export interface ReceiptFilter {
+  /** Ids of unticked categories. Kept this way round so new categories show up ticked. */
+  hidden: ReadonlySet<string>;
+  minTotal: string;
+  maxTotal: string;
+}
+
+export const emptyReceiptFilter: ReceiptFilter = { hidden: new Set(), minTotal: "", maxTotal: "" };
+
+export function filterReceipts(receipts: Receipt[], f: ReceiptFilter): Receipt[] {
+  const { minTotal, maxTotal } = f;
+  return applyFilters(receipts, { ...emptyFilters, minTotal, maxTotal }).filter(
+    (r) => !f.hidden.has(r.categoryId),
+  );
 }
 
 export function sortReceipts(receipts: Receipt[], field: SortField, dir: SortDir): Receipt[] {

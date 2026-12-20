@@ -22,12 +22,14 @@ import { moneyBoxText, poundsBoxText, vatReturnBoxes } from "../lib/vatReturn";
 
 interface Props {
   receipts: Receipt[];
+  /** Some receipts are left out by a search or filter, so VAT return figures would be wrong. */
+  partial: boolean;
   stagger: QuarterStagger;
   onEditSettings: () => void;
   onExport: (receipts: Receipt[], format: ExportFormat, label: string) => void;
 }
 
-export function QuarterlyReview({ receipts, stagger, onEditSettings, onExport }: Props) {
+export function QuarterlyReview({ receipts, partial, stagger, onEditSettings, onExport }: Props) {
   const { income } = useAppData();
   // Quarters with receipts, plus any that only have income, newest first.
   const quarters = useMemo(() => {
@@ -54,11 +56,25 @@ export function QuarterlyReview({ receipts, stagger, onEditSettings, onExport }:
           Change
         </button>
       </div>
+      {partial && (
+        <p className="filter-summary" role="note">
+          VAT return figures and filing are hidden while a search or filter is on, because they need
+          every receipt.
+        </p>
+      )}
 
       {quarters.map((q) => {
         // Compare with the quarter immediately before, if it has receipts.
         const prev = quarters.find((p) => p.start === q.start - 3);
-        return <QuarterCard key={q.start} quarter={q} previous={prev} onExport={onExport} />;
+        return (
+          <QuarterCard
+            key={q.start}
+            quarter={q}
+            previous={prev}
+            partial={partial}
+            onExport={onExport}
+          />
+        );
       })}
     </div>
   );
@@ -73,10 +89,12 @@ function reportLink(q: QuarterGroup): string {
 function QuarterCard({
   quarter,
   previous,
+  partial,
   onExport,
 }: {
   quarter: QuarterGroup;
   previous?: QuarterGroup;
+  partial: boolean;
   onExport: Props["onExport"];
 }) {
   const t = sumTotals(quarter.receipts);
@@ -122,7 +140,7 @@ function QuarterCard({
         <div className="qstat qstat-accent">
           <span>VAT paid</span>
           <strong>{formatMoney(t.vat)}</strong>
-          <small>Input VAT for this return</small>
+          <small>{partial ? "On the receipts shown" : "Input VAT for this return"}</small>
         </div>
         <div className="qstat">
           <span>Net (ex. VAT)</span>
@@ -130,12 +148,16 @@ function QuarterCard({
         </div>
       </div>
 
-      <VatReturnStrip
-        receipts={quarter.receipts}
-        income={quarterIncome(income, quarter)}
-        showSales={income.length > 0}
-      />
-      <FilingStatus quarter={quarter} />
+      {!partial && (
+        <>
+          <VatReturnStrip
+            receipts={quarter.receipts}
+            income={quarterIncome(income, quarter)}
+            showSales={income.length > 0}
+          />
+          <FilingStatus quarter={quarter} />
+        </>
+      )}
 
       <div className="quarter-body">
         <div>
