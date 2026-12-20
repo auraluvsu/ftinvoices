@@ -98,8 +98,6 @@ create policy "own filed quarters" on public.filed_quarters for all
 -- Deleting the whole client is allowed: by the time its receipts cascade, the client row is gone.
 create function public.guard_filed_receipts() returns trigger
 language plpgsql security invoker as $$
-declare
-  r public.receipts := coalesce(old, new);
 begin
   if tg_op = 'DELETE' and not exists (select 1 from public.clients where id = old.client_id) then
     return old;
@@ -121,7 +119,7 @@ begin
     raise exception 'That date is in a filed VAT quarter. Unfile the quarter to add receipts to it.'
       using errcode = 'P0001';
   end if;
-  return r;
+  return coalesce(new, old);
 end $$;
 
 create trigger receipts_filed_guard before insert or update or delete on public.receipts
