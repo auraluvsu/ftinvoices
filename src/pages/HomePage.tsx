@@ -12,6 +12,7 @@ import {
   type CategoryTotal,
 } from "../lib/quarters";
 import { vatReturnBoxes } from "../lib/vatReturn";
+import { AskBooks } from "../components/AskBooks";
 import { QuarterChart } from "../components/QuarterChart";
 import { ImageModal } from "../components/ImageModal";
 import { EditReceiptModal } from "../components/EditReceiptModal";
@@ -256,6 +257,8 @@ export function HomePage() {
           </div>
         </div>
       )}
+
+      <AskBooks />
 
       <QuarterChart quarters={quarters} stagger={stagger} />
 

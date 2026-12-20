@@ -617,6 +617,53 @@ input[type="number"]::-webkit-inner-spin-button {
 .chart-head span {
   font-size: 0.85rem;
 }
+/* Questions about the books */
+.ask .chip {
+  height: auto;
+  min-height: 30px;
+  padding: 5px 12px;
+  text-align: left;
+}
+.ask-log {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 360px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.ask-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ask-turn p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ask-question {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+}
+.ask-answer {
+  max-width: 70ch;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.ask-error {
+  color: var(--danger);
+}
+.ask-form {
+  display: flex;
+  gap: 8px;
+}
+.ask-form input {
+  flex: 1;
+  min-width: 0;
+}
 .home-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
