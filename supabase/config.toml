@@ -6,3 +6,7 @@ project_id = "ftinvoices"
 # JWT signing keys. The function checks the signed-in user itself (see index.ts),
 # so unauthenticated requests are still refused.
 verify_jwt = false
+
+[functions.ask-books]
+# Same as scan-receipt: the function checks the signed-in user itself.
+verify_jwt = false
