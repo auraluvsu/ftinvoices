@@ -18,6 +18,7 @@ This creates `clients`, `categories`, `receipts`, `filed_quarters`, `recurring_e
 | `20261118130000_filed_quarters.sql`     | `filed_quarters` table and the trigger that locks receipts in filed quarters                   |
 | `20261118140000_recurring_expenses.sql` | `recurring_expenses` table                                                                     |
 | `20261118150000_income.sql`             | `income` table (locked in filed quarters like receipts), and Box 1 / Box 6 on `filed_quarters` |
+| `20261220120000_fix_receipt_edits.sql`  | Fixes edits to receipts (including added photos) being silently discarded                      |
 
 ## 2. Google sign-in
 
