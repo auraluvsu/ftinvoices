@@ -1,5 +1,6 @@
 import { supabase, supabaseKey, supabaseUrl } from "./supabase";
 import type { Category, Client, FiledQuarter, Income, Receipt, RecurringExpense } from "../types";
+import type { ChatMessage, ChatReply } from "./askBooks";
 import { isFrequency } from "./recurring";
 import type { QuarterStagger } from "./quarters";
 import type { Tables, TablesUpdate } from "./database.types";
@@ -575,16 +576,33 @@ export async function scanReceipt(image: string, categories: string[]): Promise<
     body: { image, categories },
   });
   if (error) {
-    if ((error as { context?: Response }).context?.status === 404) throw new ScanUnavailableError();
-    let message = error.message;
-    try {
-      // The function returns { error: "…" } with a friendly message.
-      const body = await (error as { context?: Response }).context?.json();
-      if (body?.error) message = body.error;
-    } catch {
-      /* keep the generic message */
-    }
-    throw new Error(message);
+    if (functionStatus(error) === 404) throw new ScanUnavailableError();
+    throw new Error(await functionErrorMessage(error));
   }
   return data as ScanResult;
+}
+
+const functionStatus = (error: unknown) => (error as { context?: Response }).context?.status;
+
+/** Our Edge Functions return { error: "…" } with a friendly message. */
+async function functionErrorMessage(error: Error): Promise<string> {
+  try {
+    const body = await (error as { context?: Response }).context?.json();
+    if (body?.error) return body.error;
+  } catch {
+    /* keep the generic message */
+  }
+  return error.message;
+}
+
+// ---------- Questions about the books (Edge Function → Claude) ----------
+/** Sends the conversation so far and returns Claude's next reply (see lib/askBooks). */
+export async function sendChat(messages: ChatMessage[]): Promise<ChatReply> {
+  const { data, error } = await supabase.functions.invoke("ask-books", { body: { messages } });
+  if (error) {
+    if (functionStatus(error) === 404)
+      throw new Error("The assistant isn’t set up yet (the ask-books function isn’t deployed)");
+    throw new Error(await functionErrorMessage(error));
+  }
+  return data as ChatReply;
 }
