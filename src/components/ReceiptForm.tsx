@@ -96,6 +96,10 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
   );
   const [categoryTouched, setCategoryTouched] = useState(Boolean(editing));
   const [rateTouched, setRateTouched] = useState(Boolean(editing));
+  // Whether the date was typed or read from a photo, rather than today's or the last receipt's.
+  const [dateTouched, setDateTouched] = useState(
+    () => editing !== null && editing.date !== todayIso(),
+  );
   const [remembered, setRemembered] = useState<string | null>(null);
   const listId = useId();
 
@@ -109,7 +113,7 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
     try {
       const r = await scanReceipt(await urlToDataUrl(draft.image), categories);
       const { patch, remembered } = mergeScan(draft, r, {
-        today: todayIso(),
+        keepDate: dateTouched,
         categories,
         keepCategory: categoryTouched || draft.category === NEW_CATEGORY,
         rememberedCategory: (key) => suppliers.get(key)?.category,
@@ -125,6 +129,7 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
         return;
       }
       setDraft((d) => ({ ...d, ...patch }));
+      if (patch.date) setDateTouched(true);
       setErrors({});
       setScanned(new Set(keys));
       setTimeout(() => setScanned(new Set()), 2500);
@@ -251,6 +256,7 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
       setDraft((d) => ({ ...blank(finalCategory), date: d.date }));
       setCategoryTouched(false);
       setRateTouched(false);
+      setDateTouched(false);
       setRemembered(null);
     }
   };
@@ -418,7 +424,14 @@ export function ReceiptForm({ categories, editing, onSave, onCancelEdit, onError
             </div>
           </Field>
           <Field label="Date" error={errors.date} highlight={scanned.has("date")}>
-            <input type="date" value={draft.date} onChange={(e) => set("date", e.target.value)} />
+            <input
+              type="date"
+              value={draft.date}
+              onChange={(e) => {
+                set("date", e.target.value);
+                setDateTouched(true);
+              }}
+            />
           </Field>
         </div>
 

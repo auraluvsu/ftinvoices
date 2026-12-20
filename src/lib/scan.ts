@@ -10,8 +10,11 @@ export interface ScanFields {
 }
 
 export interface MergeOptions {
-  /** Today's date (YYYY-MM-DD); a date still set to today counts as empty. */
-  today: string;
+  /**
+   * True if the date was set on purpose: leave it alone. False for a date the form put there
+   * itself (today, or the one carried over from the last receipt saved).
+   */
+  keepDate: boolean;
   /** The client's category names. */
   categories: string[];
   /** True if the category was picked by hand, or a new one is being created: leave it alone. */
@@ -28,7 +31,7 @@ export interface MergeResult {
 }
 
 /**
- * Works out which fields a scan should fill: only empty ones (and a date still at today),
+ * Works out which fields a scan should fill: only empty ones (and a date nobody chose),
  * with your own past category for the supplier beating the model's guess.
  */
 export function mergeScan(current: ScanFields, scan: ScanResult, opts: MergeOptions): MergeResult {
@@ -36,7 +39,7 @@ export function mergeScan(current: ScanFields, scan: ScanResult, opts: MergeOpti
   if (scan.name && !current.name.trim()) patch.name = scan.name;
   if (scan.total != null && !current.total.trim()) patch.total = scan.total.toFixed(2);
   if (scan.vat != null && !current.vat.trim()) patch.vat = scan.vat.toFixed(2);
-  if (scan.date && (!current.date || current.date === opts.today)) patch.date = scan.date;
+  if (scan.date && (!current.date || !opts.keepDate)) patch.date = scan.date;
 
   let remembered: string | null = null;
   if (!opts.keepCategory) {

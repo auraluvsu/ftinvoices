@@ -12,7 +12,7 @@ const scan: ScanResult = {
   category: "Fuel",
 };
 const opts = (o: Partial<MergeOptions> = {}): MergeOptions => ({
-  today: TODAY,
+  keepDate: false,
   categories: ["Fuel", "Travel", "Other"],
   keepCategory: false,
   rememberedCategory: () => undefined,
@@ -38,7 +38,7 @@ describe("mergeScan", () => {
       date: "2026-11-01",
       category: "Other",
     };
-    expect(mergeScan(typed, scan, opts({ keepCategory: true })).patch).toEqual({});
+    expect(mergeScan(typed, scan, opts({ keepCategory: true, keepDate: true })).patch).toEqual({});
   });
 
   it("treats whitespace-only fields as empty", () => {
@@ -48,9 +48,20 @@ describe("mergeScan", () => {
     });
   });
 
-  it("replaces a date still set to today, but not another date", () => {
+  it("replaces a date the form filled in itself, including one carried over from the last receipt", () => {
     expect(mergeScan(empty, scan, opts()).patch.date).toBe("2026-11-02");
-    expect(mergeScan({ ...empty, date: "2026-10-30" }, scan, opts()).patch.date).toBeUndefined();
+    expect(mergeScan({ ...empty, date: "2026-10-30" }, scan, opts()).patch.date).toBe("2026-11-02");
+  });
+
+  it("keeps a date set on purpose, but fills one that was cleared", () => {
+    const keep = opts({ keepDate: true });
+    expect(mergeScan({ ...empty, date: "2026-10-30" }, scan, keep).patch.date).toBeUndefined();
+    expect(mergeScan({ ...empty, date: "" }, scan, keep).patch.date).toBe("2026-11-02");
+  });
+
+  it("leaves the date alone when the scan could not read one", () => {
+    const r = mergeScan({ ...empty, date: "2026-10-30" }, { ...scan, date: null }, opts());
+    expect(r.patch.date).toBeUndefined();
   });
 
   it("skips fields the scan could not read", () => {
