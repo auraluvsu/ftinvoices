@@ -1,7 +1,14 @@
 import { useMemo, useState } from "react";
 import type { NewCategory, Receipt, ReceiptDraft } from "../types";
 import { useAppData } from "../appData";
-import { groupByMonth, groupByYear, searchReceipts, sumTotals } from "../lib/receipts";
+import {
+  emptyReceiptFilter,
+  filterReceipts,
+  groupByMonth,
+  groupByYear,
+  searchReceipts,
+  sumTotals,
+} from "../lib/receipts";
 import { formatMoney } from "../lib/format";
 import { ReceiptForm } from "../components/ReceiptForm";
 import { MonthSection } from "../components/MonthSection";
@@ -11,6 +18,7 @@ import { ImageModal } from "../components/ImageModal";
 import { EditReceiptModal } from "../components/EditReceiptModal";
 import { Stat } from "../components/Stat";
 import { BulkBar } from "../components/BulkBar";
+import { ReceiptFilters, type CategoryOption } from "../components/ReceiptFilters";
 
 const VIEW_KEY = "ftinvoices.view";
 type View = "monthly" | "quarterly";
@@ -41,7 +49,36 @@ export function ReceiptsPage() {
 
   const [query, setQuery] = useState("");
   const searching = query.trim() !== "";
-  const shown = useMemo(() => searchReceipts(receipts, query), [receipts, query]);
+
+  const [filter, setFilter] = useState(emptyReceiptFilter);
+  const [showFilters, setShowFilters] = useState(false);
+  // Every category with receipts, "Other" last as elsewhere.
+  const categoryOptions = useMemo(() => {
+    const byId = new Map<string, CategoryOption>();
+    for (const r of receipts) {
+      const o = byId.get(r.categoryId) ?? { id: r.categoryId, name: r.category, count: 0 };
+      o.count++;
+      byId.set(r.categoryId, o);
+    }
+    return [...byId.values()].sort(
+      (a, b) =>
+        Number(a.name === "Other") - Number(b.name === "Other") || a.name.localeCompare(b.name),
+    );
+  }, [receipts]);
+  const nFilters =
+    (categoryOptions.some((o) => filter.hidden.has(o.id)) ? 1 : 0) +
+    (filter.minTotal || filter.maxTotal ? 1 : 0);
+
+  /** True when a search or filter means some receipts may be left out. */
+  const narrowed = searching || nFilters > 0;
+  const clearAll = () => {
+    setQuery("");
+    setFilter(emptyReceiptFilter);
+  };
+  const shown = useMemo(
+    () => filterReceipts(searchReceipts(receipts, query), filter),
+    [receipts, query, filter],
+  );
 
   // Select mode: pick receipts to move, export or delete together. Only shown ones count.
   const [selecting, setSelecting] = useState(false);
@@ -104,57 +141,78 @@ export function ReceiptsPage() {
         </div>
 
         {receipts.length > 0 && (
-          <div className="search">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Escape" && setQuery("")}
-              placeholder="Search all receipts — name, category or amount"
-              aria-label="Search all receipts"
-            />
-            {searching && (
-              <button
-                type="button"
-                className="btn btn-ghost btn-icon"
-                onClick={() => setQuery("")}
-                aria-label="Clear search"
+          <div className="search-row">
+            <div className="search">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                aria-hidden
               >
-                ✕
-              </button>
-            )}
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+                placeholder="Search all receipts — name, category or amount"
+                aria-label="Search all receipts"
+              />
+              {searching && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-icon"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+            <button
+              type="button"
+              className={`btn btn-secondary${nFilters ? " filter-on" : ""}`}
+              onClick={() => setShowFilters((s) => !s)}
+              aria-expanded={showFilters}
+              aria-controls="receipt-filters"
+            >
+              Filter{nFilters ? ` (${nFilters})` : ""}
+            </button>
           </div>
         )}
-        {searching && (
+        {receipts.length > 0 && showFilters && (
+          <ReceiptFilters options={categoryOptions} filter={filter} onChange={setFilter} />
+        )}
+        {narrowed && (
           <p className="filter-summary" role="status">
-            <strong>{shownTotals.count}</strong> result{shownTotals.count === 1 ? "" : "s"}
+            Showing <strong>{shownTotals.count}</strong> of {receipts.length} receipt
+            {receipts.length === 1 ? "" : "s"}
             {shownTotals.count > 0 && (
               <>
                 {" "}
                 · <strong>{formatMoney(shownTotals.total)}</strong> total ·{" "}
                 <strong>{formatMoney(shownTotals.vat)}</strong> VAT
               </>
-            )}
+            )}{" "}
+            ·{" "}
+            <button type="button" className="link-btn" onClick={clearAll}>
+              Show all
+            </button>
           </p>
         )}
 
-        {searching && shown.length === 0 ? (
+        {narrowed && shown.length === 0 ? (
           <div className="card empty">
             <h3>No matches</h3>
             <p className="muted">
-              Nothing matches “{query.trim()}”. Try a supplier, a category or an amount like 49.99.
+              {nFilters > 0
+                ? "No receipts fit these filters. Try ticking more categories or widening the price range."
+                : `Nothing matches “${query.trim()}”. Try a supplier, a category or an amount like 49.99.`}
             </p>
           </div>
         ) : years.length === 0 ? (
@@ -194,7 +252,7 @@ export function ReceiptsPage() {
             {view === "quarterly" ? (
               <QuarterlyReview
                 receipts={shown}
-                partial={searching}
+                partial={narrowed}
                 stagger={stagger}
                 onEditSettings={openClientSettings}
                 onExport={exportList}
@@ -205,11 +263,11 @@ export function ReceiptsPage() {
                   <YearHeader year={y.year} receipts={y.receipts} />
                   {y.months.map((m) => (
                     <MonthSection
-                      // Remount when search starts/stops so matching months open automatically.
-                      key={`${m.key}-${searching}`}
+                      // Remount when a search or filter starts/stops so matching months open automatically.
+                      key={`${m.key}-${narrowed}`}
                       monthKey={m.key}
                       receipts={m.receipts}
-                      defaultOpen={searching || m.key === newestMonth}
+                      defaultOpen={narrowed || m.key === newestMonth}
                       editingId={editing?.id}
                       onEdit={setEditing}
                       onDelete={handleDelete}
